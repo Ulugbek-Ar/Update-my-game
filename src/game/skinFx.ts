@@ -313,6 +313,20 @@ export const DEFAULT_THEME: Record<Hero, SkinTheme> = {
     shade: "#16203a",
     mist: "#d6dae2",
   },
+  // hilol va Oy doirasi — kumush/oq-ko'k, soya — to'q tun
+  moon: {
+    ...HERO_THEME.moon,
+    edge: "#eef4ff",
+    inner: "#a9c8ff",
+    spark: "#d9e8ff",
+    hot: "#a9c8ff",
+    core: "#34477c",
+    rim: "#b8c9ec",
+    glint: "#ffffff",
+    ink: "#070a16",
+    shade: "#141e38",
+    mist: "#b8c9ec",
+  },
 };
 
 const DEFAULT_LOOKS = Object.fromEntries(
@@ -374,6 +388,7 @@ const HEAD_Y: Record<Hero, number> = {
   shinobi: -7,
   priestess: -9,
   wolf: -8,
+  moon: -9,
 };
 
 /** Flair chizishi uchun kerakli o'yinchi maydonlari (Player va onlayn RealmPlayer.p) */

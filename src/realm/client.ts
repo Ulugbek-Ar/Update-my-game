@@ -986,7 +986,7 @@ export class RealmClient {
     for (const m of this.sim.mobs)
       if (m.state === "attack" && (m.kind === "warden" || m.kind === "boar") && !m.dead)
         this.fx.burst(m.x - m.dirX * m.size * 0.5, m.y + m.size * 0.4, "#b8a888", 2, 25, 1);
-    if (this.me.p.dashing && !this.me.p.mage) {
+    if (this.me.p.dashing && !this.me.p.mage && !this.me.p.moon) {
       const look = this.lookOf(this.pid);
       heroTrail(this.fx, look, this.me.p.x, this.me.p.y + 2, look.theme.trail);
     }
@@ -1464,6 +1464,11 @@ export class RealmClient {
         hb(L, e.fromX, e.fromY, T.shade, 14, 30, 3);
         hb(L, e.fromX, e.fromY, T.spark, 6, 70, 1);
         hb(L, e.x, e.y, T.hot, 10, 60, 1);
+        const rp = this.sim.players.get(e.pid);
+        if (rp?.p.moon) {
+          rp.p.moonWells.push({ x: e.x, y: e.y + 6, life: rp.p.moonWellLife, maxLife: rp.p.moonWellLife, r: rp.p.moonWellR });
+          while (rp.p.moonWells.length > 3) rp.p.moonWells.shift();
+        }
         return;
       }
       case "heal":

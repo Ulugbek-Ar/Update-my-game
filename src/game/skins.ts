@@ -163,6 +163,10 @@ const THEMES: Record<string, ThemeRow> = {
   "wolf-ash": ["#c0c0c8", "#5a5a62", "#f0f0f4", "#d8d8e0", "#1a1a20", "#ffffff", "#c0c0c8", "#e0e0e8", "#d0d0d8", "#6a6a72", "#d8d8e0", "#ffffff", "#0c0c10", "#2a2a30", "#e0e0e8"],
   "wolf-frost": ["#9ad0f0", "#2f7f8f", "#f4faff", "#c8e8ff", "#14283a", "#ffffff", "#9ad0f0", "#d8f0ff", "#b8e0ff", "#2f7f8f", "#d8f0ff", "#ffffff", "#0a1420", "#14283a", "#e8f6ff"],
   "wolf-moon": ["#f4e8a0", "#8a7a3a", "#fffbe8", "#fff2c0", "#2a2410", "#ffffff", "#f4e8a0", "#fff6d0", "#ffeeb0", "#2a3a6a", "#c8d4f0", "#ffffff", "#0a0e1a", "#1a2440", "#e8eef8"],
+  // Oy kohini: tun-binafsha, tutilgan oy va yulduzli kumush
+  "moon-dusk": ["#b49cff", "#4a347a", "#eee4ff", "#d0b8ff", "#211638", "#f4efff", "#b49cff", "#e0d0ff", "#bfa0ff", "#4a347a", "#e0d0ff", "#ffffff", "#080512", "#211638", "#d8c8f0"],
+  "moon-eclipse": ["#9a5cff", "#2a154a", "#e8d0ff", "#d0a8ff", "#180a28", "#c090ff", "#9a5cff", "#e0c0ff", "#b080ff", "#2a154a", "#e0c0ff", "#ffffff", "#050208", "#180a28", "#503070"],
+  "moon-starlight": ["#d0e8ff", "#4a708a", "#ffffff", "#e8f4ff", "#14283a", "#ffffff", "#d0e8ff", "#e8f4ff", "#c0e0ff", "#4a708a", "#e8f4ff", "#ffffff", "#081018", "#14283a", "#e8f4ff"],
   // Olov Paladin: oltin-sariq alanga, oq yadro (xavf zonasining qizilidan uzoq)
   "paladin-flame": ["#ffc24a", "#b8620a", "#fff0b0", "#ffc24a", "#3a1e08", "#fffbe8", "#ffd870", "#ffe08a", "#fff0b0", "#b8620a", "#fff0b0", "#ffffff", "#170602", "#4a1a06", "#ffd870"],
 };
@@ -222,6 +226,12 @@ const DEFS: Record<Hero, readonly Def[]> = {
     ["ash", "KUL BO'RI", ["#0c0c10", "#6a6a72", "#c0c0c8", "#d8a02a", "#d8a07a"]],
     ["frost", "QOR BO'RISI", ["#0a1420", "#4a90c8", "#f4faff", "#c8e8ff", "#e8c8b0"]],
     ["moon", "OY BO'RISI", ["#0a0e1a", "#2a3a6a", "#c8d4f0", "#f4e8a0", "#e8c8b0"]],
+  ],
+  // Oy kohini: kontur, libos/kapalak, kumush soch/burmalar, oy nuri/gullar, teri
+  moon: [
+    ["dusk", "TUN KOHINI", ["#080512", "#30204a", "#8c78b8", "#e8d8ff", "#dfb09f"]],
+    ["eclipse", "TUTILGAN OY", ["#050208", "#180a28", "#503070", "#b080ff", "#d0a098"]],
+    ["starlight", "YULDUZ KOHINI", ["#081018", "#24445a", "#a0c8e0", "#ffffff", "#e8c0b0"]],
   ],
 };
 
@@ -378,6 +388,22 @@ const FX: Record<string, SkinFx> = {
     impact: "lotus",
     flair: "nimbus",
     tone: "temple",
+  },
+  // AFSONAVIY: yulduz kohini — kumush yulduzlar, nur izi, hilol zarbasi va sokin qo'ng'iroq
+  "moon-starlight": {
+    particle: "star",
+    trail: "sparkle",
+    bits: ["#ffffff", "#d0e8ff"],
+    impact: "flare",
+    flair: "halo",
+    tone: "sun",
+  },
+  // NOYOB: tutilgan oy — binafsha runalar va soya izi
+  "moon-eclipse": {
+    ...PLAIN_FX,
+    particle: "rune",
+    trail: "shadow",
+    bits: ["#e0c0ff", "#503070"],
   },
   // AFSONAVIY: oq arvoh — oy kumushi yulduzchalari, soya izi, yarim oy kesigi, hilpiragan sharf,
   // tungi ohang

@@ -160,6 +160,7 @@ export type Tag =
   | "soya"
   | "lotos"
   | "bori"
+  | "hilol"
   // SUPER kartalari (v3.9): kam uchraydi, faqat superi bor qahramonda
   | "super";
 
@@ -207,6 +208,8 @@ export interface Upgrade {
   priestess?: HeroCard;
   /** Bo'ri-qiz uchun alohida karta */
   wolf?: HeroCard;
+  /** Oy kohini uchun alohida karta */
+  moon?: HeroCard;
   /** Faqat shu qahramonga chiqadi */
   hero?: Hero;
   /** SUPER kartasi: faqat shu superi (super.ts: id) ochiq bo'lgan qahramonga chiqadi */
@@ -234,7 +237,9 @@ export function cardFor(u: Upgrade, p: Player): Upgrade {
                   ? u.priestess
                   : p.hero === "wolf"
                     ? u.wolf
-                    : undefined;
+                    : p.hero === "moon"
+                      ? u.moon
+                      : undefined;
   if (!alt) return u;
   const {
     mage: _m,
@@ -245,6 +250,7 @@ export function cardFor(u: Upgrade, p: Player): Upgrade {
     shinobi: _n,
     priestess: _r,
     wolf: _w,
+    moon: _o,
     ...base
   } = u;
   return { ...base, ...alt };
@@ -328,6 +334,17 @@ export const UPGRADES: Upgrade[] = [
       },
       color: "#ff8fb8",
       icon: "sheart",
+    },
+    moon: {
+      tags: ["himoya"],
+      get name() {
+        return t("up.heart.moon.name");
+      },
+      get desc() {
+        return t("up.heart.desc");
+      },
+      color: "#a9c8ff",
+      icon: "moonhowl",
     },
   },
   {
@@ -429,6 +446,17 @@ export const UPGRADES: Upgrade[] = [
       },
       color: "#ffd6e6",
       icon: "katana",
+    },
+    moon: {
+      tags: ["zarar"],
+      get name() {
+        return t("up.blade.moon.name");
+      },
+      get desc() {
+        return t("up.blade.moon.desc");
+      },
+      color: "#a9c8ff",
+      icon: "moonhowl",
     },
   },
   {
@@ -559,6 +587,22 @@ export const UPGRADES: Upgrade[] = [
       // 2 marta: +26, +52 px
       ok: (p) => p.iaiRange < IAI_RANGE_CARD * 2,
     },
+    moon: {
+      tags: ["hilol"],
+      get name() {
+        return t("up.reach.moon.name");
+      },
+      get desc() {
+        return t("up.reach.moon.desc");
+      },
+      color: "#a9c8ff",
+      icon: "moonhowl",
+      apply: (p) => {
+        p.boltSpeed += 45;
+        p.boltSize += 1;
+      },
+      ok: (p) => p.boltSpeed < 280,
+    },
   },
   {
     id: "haste",
@@ -676,6 +720,18 @@ export const UPGRADES: Upgrade[] = [
       apply: (p) => (p.attackCd = Math.max(KATANA_TIME + 0.01, p.attackCd * 0.75)),
       ok: (p) => p.attackCd > 0.2,
     },
+    moon: {
+      tags: ["zarar"],
+      get name() {
+        return t("up.haste.moon.name");
+      },
+      get desc() {
+        return t("up.haste.moon.desc");
+      },
+      color: "#d9e8ff",
+      icon: "moonhowl",
+      ok: (p) => p.attackCd > 0.22,
+    },
   },
   {
     id: "wind",
@@ -785,6 +841,17 @@ export const UPGRADES: Upgrade[] = [
         p.dodgeWindow += DODGE_WINDOW_CARD;
       },
     },
+    moon: {
+      tags: ["tezlik"],
+      get name() {
+        return t("up.wind.moon.name");
+      },
+      get desc() {
+        return t("up.wind.moon.desc");
+      },
+      color: "#a9c8ff",
+      icon: "moonhowl",
+    },
   },
   {
     id: "vamp",
@@ -854,6 +921,17 @@ export const UPGRADES: Upgrade[] = [
       color: "#d8324a",
       text: "#ff8fb8",
       icon: "thirst",
+    },
+    moon: {
+      tags: ["hayot"],
+      get name() {
+        return t("up.vamp.moon.name");
+      },
+      get desc() {
+        return t("up.vamp.desc");
+      },
+      color: "#a9c8ff",
+      icon: "spirit",
     },
   },
   {
@@ -926,6 +1004,19 @@ export const UPGRADES: Upgrade[] = [
       icon: "steelback",
       apply: (p) => (p.parryBoost = true),
       ok: (p) => !p.parryBoost,
+    },
+    moon: {
+      tags: ["himoya"],
+      get name() {
+        return t("up.thorns.moon.name");
+      },
+      get desc() {
+        return t("up.thorns.moon.desc");
+      },
+      color: "#d9e8ff",
+      icon: "ice",
+      apply: (p) => (p.frost = true),
+      ok: (p) => !p.frost,
     },
   },
   {
@@ -1028,6 +1119,17 @@ export const UPGRADES: Upgrade[] = [
       color: "#ff8fb8",
       icon: "step2",
     },
+    moon: {
+      tags: ["tezlik"],
+      get name() {
+        return t("up.dash2.moon.name");
+      },
+      get desc() {
+        return t("up.dash2.moon.desc");
+      },
+      color: "#a9c8ff",
+      icon: "portal",
+    },
   },
   {
     id: "mend",
@@ -1096,6 +1198,17 @@ export const UPGRADES: Upgrade[] = [
       },
       color: "#a6f08e",
       icon: "tea",
+    },
+    moon: {
+      tags: ["hayot"],
+      get name() {
+        return t("up.mend.moon.name");
+      },
+      get desc() {
+        return t("up.mend.desc");
+      },
+      color: "#d9e8ff",
+      icon: "elixir",
     },
   },
   // ---- Faqat Sehrgar ----
@@ -1629,6 +1742,102 @@ export const UPGRADES: Upgrade[] = [
     rare: SUPER_CARD_CHANCE,
     apply: (p) => (p.lightFlow = true),
     ok: (p) => !p.lightFlow,
+  },
+  // ---- Faqat Oy kohini ----
+  {
+    id: "widewell",
+    get name() {
+      return t("up.widewell.name");
+    },
+    get desc() {
+      return t("up.widewell.desc");
+    },
+    color: "#a9c8ff",
+    tags: ["hilol"],
+    icon: "holytrail",
+    hero: "moon",
+    apply: (p) => (p.moonWellR += 8),
+    ok: (p) => p.moonWellR < 34,
+  },
+  {
+    id: "longwell",
+    get name() {
+      return t("up.longwell.name");
+    },
+    get desc() {
+      return t("up.longwell.desc");
+    },
+    color: "#d9e8ff",
+    tags: ["hilol"],
+    icon: "holytrail",
+    hero: "moon",
+    apply: (p) => (p.moonWellLife += 2),
+    ok: (p) => p.moonWellLife < 6,
+  },
+  {
+    id: "moonpierce",
+    get name() {
+      return t("up.moonpierce.name");
+    },
+    get desc() {
+      return t("up.moonpierce.desc");
+    },
+    color: "#a9c8ff",
+    tags: ["hilol"],
+    icon: "crystal",
+    hero: "moon",
+    apply: (p) => (p.pierce += 1),
+    ok: (p) => p.pierce < 1,
+  },
+  {
+    id: "twinmoon",
+    get name() {
+      return t("up.twinmoon.name");
+    },
+    get desc() {
+      return t("up.twinmoon.desc");
+    },
+    color: "#d9e8ff",
+    tags: ["hilol"],
+    icon: "orbs",
+    hero: "moon",
+    apply: (p) => (p.multishot = 2),
+    ok: (p) => p.multishot < 2,
+  },
+  // ---- SUPER kartalari (TO'LIN OY — Oy kohini) ----
+  {
+    id: "moongrace",
+    get name() {
+      return t("up.moongrace.name");
+    },
+    get desc() {
+      return t("up.moongrace.desc");
+    },
+    color: "#a9c8ff",
+    tags: ["super"],
+    icon: "moonhowl",
+    hero: "moon",
+    super: "full-moon",
+    rare: SUPER_CARD_CHANCE,
+    apply: (p) => (p.moonGrace = true),
+    ok: (p) => !p.moonGrace,
+  },
+  {
+    id: "silverflow",
+    get name() {
+      return t("up.silverflow.name");
+    },
+    get desc() {
+      return t("up.silverflow.desc");
+    },
+    color: "#d9e8ff",
+    tags: ["super"],
+    icon: "lightflow",
+    hero: "moon",
+    super: "full-moon",
+    rare: SUPER_CARD_CHANCE,
+    apply: (p) => (p.silverFlow = true),
+    ok: (p) => !p.silverFlow,
   },
   // ---- SUPER kartalari (UFQ KESIMI — Ritsar) ----
   {

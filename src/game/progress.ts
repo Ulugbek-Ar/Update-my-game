@@ -77,6 +77,7 @@ export function worldWins(): Record<MapWorld, Hero[]> {
   if (ach.has("winShinobi")) add(1, "shinobi");
   if (ach.has("winPriestess")) add(1, "priestess");
   if (ach.has("winWolf")) add(1, "wolf");
+  if (ach.has("winMoon")) add(1, "moon");
   for (const h of HEROES) {
     if (Number(get(bestKey(2, h))) > 0) add(2, h);
     if (Number(get(bestKey(3, h))) > 0) add(3, h);

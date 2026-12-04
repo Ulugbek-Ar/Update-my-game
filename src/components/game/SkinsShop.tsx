@@ -150,9 +150,11 @@ export function SkinShowcase({
               ? t("sk.beam")
               : hero === "wolf"
                 ? t("sk.leap")
-                : t("sk.strong")
+                : hero === "moon"
+                  ? t("sk.beam")
+                  : t("sk.strong")
         : phase === "dash"
-          ? hero === "mage"
+          ? hero === "mage" || hero === "moon"
             ? t("sk.teleport")
             : hero === "shinobi"
               ? t("sk.smoke")

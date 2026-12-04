@@ -136,6 +136,7 @@ import {
   type LotusFlash,
 } from "./priestessFx";
 import { renderClaw, renderLeap, renderRush } from "./wolfFx";
+import { renderMoonBolt, renderMoonWells } from "./moonFx";
 import { WOLF_FURY_EYES as WOLF_RAGE_COLOR } from "./wolfSprites";
 import {
   CRACK_LIFE,
@@ -213,6 +214,7 @@ import {
   SHINOBI_PORTRAIT_VARIANTS,
   PRIESTESS_PORTRAIT_VARIANTS,
   WOLF_PORTRAIT_VARIANTS,
+  MOON_PORTRAIT_VARIANTS,
   prewarmPortraits,
   superPortrait,
 } from "./portrait";
@@ -812,6 +814,10 @@ const POWER_KEYS = [
   "lightFlow",
   "moonRage",
   "packRun",
+  "moonWellR",
+  "moonWellLife",
+  "moonGrace",
+  "silverFlow",
   // sinergiya bonuslari (synergy.ts)
   "spinCd",
   "chargeTime",
@@ -2653,6 +2659,7 @@ export class Game {
     if (p.shinobi) this.updateShinobi();
     if (p.priestess) this.updatePriestess();
     if (p.wolf) this.updateWolf();
+    if (p.moon) this.updateMoon();
     if (this.hints.length) {
       if (p.attackTimer > 0) this.doneHint("attack");
       if (p.spinning || p.iai) this.doneHint("spin");
@@ -3173,8 +3180,10 @@ export class Game {
                           ? "winShinobi"
                           : this.hero === "priestess"
                             ? "winPriestess"
-                            : this.hero === "wolf"
-                              ? "winWolf"
+                          : this.hero === "wolf"
+                            ? "winWolf"
+                            : this.hero === "moon"
+                              ? "winMoon"
                               : "winKnight",
             );
             // dunyo yutildi: xaritada keyingi dunyo ochiladi (kunlik sinov ham hisob)
@@ -3783,7 +3792,7 @@ export class Game {
       for (const sh of this.shots) this.fx.burst(sh.x, sh.y, this.theme.glow, 3, 40, 1);
       this.shots = [];
       // LOTOS BARAKASI (Rohiba super kartasi): +1 yurak
-      const heal = def.heal + (p.lotusGrace ? LOTUS_GRACE : 0);
+      const heal = def.heal + (p.lotusGrace || p.moonGrace ? LOTUS_GRACE : 0);
       const before = p.hp;
       if (heal > 0 && p.heal(heal)) {
         this.fx.text(p.x, p.y - 22, tr("g.plusHearts", { n: p.hp - before }), this.theme.glow);
@@ -4182,6 +4191,13 @@ export class Game {
       p.dashCharges = p.dashMax;
       this.fx.text(p.x, p.y - 32, tr("up.packrun.name"), this.theme.accent);
     }
+    if (p.silverFlow) {
+      // KUMUSH OQIM: Oy nuri va Oy soyasi darhol tayyor
+      p.spinCooldown = 0;
+      p.dashCooldown = 0;
+      p.dashCharges = p.dashMax;
+      this.fx.text(p.x, p.y - 32, tr("up.silverflow.name"), this.theme.accent);
+    }
     this.input.clearQueued();
   }
 
@@ -4248,6 +4264,24 @@ export class Game {
       const all: (Enemy | Boss)[] = this.enemies.filter((e) => e.active);
       if (this.boss?.active) all.push(this.boss);
       for (const t of all) if (inTrail(p.trail, t)) t.slow = Math.max(t.slow, BEADS_SLOW);
+    }
+  }
+
+  /** Oy kohini: davolash yozuvi va HILOL TUMARI — doiradagi dushmanlar sekinlashadi. */
+  private updateMoon() {
+    const p = this.player;
+    if (p.mended) {
+      p.mended = false;
+      sfx.mendChime();
+      this.fx.text(p.x, p.y - 22, tr("g.plusHearts", { n: 1 }), this.theme.glow);
+      this.cfx.fly("heart", p.x, p.y - 8, 8 + (p.hp - 1) * 10, 7, this.fx.isReduced());
+    }
+    if (p.moonWells.length && this.hasArtifact("mooncharm")) {
+      const all: (Enemy | Boss)[] = this.enemies.filter((e) => e.active);
+      if (this.boss?.active) all.push(this.boss);
+      for (const t of all)
+        if (p.moonWells.some((w) => Math.hypot(t.x - w.x, t.y - w.y) < w.r))
+          t.slow = Math.max(t.slow, BEADS_SLOW);
     }
   }
 
@@ -5195,7 +5229,7 @@ export class Game {
       c.stroke();
     }
     // Ovchining kuchli o'qi va Merganning yelpig'ich o'qlari uchib ketadi — atrofda halqa yo'q
-    if (p.spinning && (p.hunter || p.gunner)) return;
+    if (p.spinning && (p.hunter || p.gunner || p.moon)) return;
     // Paladin: OSMON HUKMI to'lqini va SHANG yo'lagi alohida chiziladi (paladinFx)
     if (p.paladin) return;
     // Samuray: ingichka katana yoyi (kombo bo'yicha yo'nalishi almashadi, 3-zarba keng)
@@ -5372,6 +5406,9 @@ export class Game {
     }
     if (this.player.paladin && this.player.vowing && !this.player.dead)
       renderVowAura(c, this.player, this.time, this.theme);
+    // Oy kohini: davolovchi doiralar (personajlar ostida)
+    if (this.player.moon && this.player.moonWells.length)
+      renderMoonWells(c, this.player.moonWells, this.time, this.theme, this.fx.isReduced());
     // Rohiba: muqaddas qadam izi (personajlar ostida)
     if (this.player.priestess && this.player.trail.length)
       renderTrail(
@@ -5543,6 +5580,10 @@ export class Game {
       }
       if (b.shuriken) {
         renderShuriken(c, b, this.time, T);
+        continue;
+      }
+      if (b.moon) {
+        renderMoonBolt(c, b, this.time, T);
         continue;
       }
       // sehrli shar: och qizil/to'q sariq chekka, to'q qizil yadro (skin ranglarida)
@@ -6381,7 +6422,11 @@ export class Game {
                         ? WOLF_PORTRAIT_VARIANTS[
                             Math.min(2, Math.floor((cast.t / Math.max(0.01, cast.cardTime)) * 3.4))
                           ]
-                        : "",
+                        : this.hero === "moon"
+                          ? MOON_PORTRAIT_VARIANTS[
+                              Math.min(2, Math.floor((cast.t / Math.max(0.01, cast.cardTime)) * 3.4))
+                            ]
+                          : "",
         ),
         text,
         this.fx.isReduced(),
@@ -6432,7 +6477,8 @@ export class Game {
 
   /** Pauzadagi boshqaruv qatori: telefonda — tugma nomlari, kompyuterda — belgilangan tugmalar. */
   private controlsLine() {
-    const { mage, hunter, gunner, paladin, samurai, shinobi, priestess, wolf } = this.player;
+    const { mage, hunter, gunner, paladin, samurai, shinobi, priestess, wolf, moon } = this.player;
+    if (this.touch && moon) return tr("g.ctl.moon");
     if (this.touch && paladin) return tr("g.ctl.paladin");
     if (this.touch && priestess) return tr("g.ctl.priestess");
     if (this.touch && wolf) return tr("g.ctl.wolf");
@@ -6450,6 +6496,7 @@ export class Game {
     const M = moveLabel(k),
       A = actionKey(k, "attack"),
       D = actionKey(k, "dash");
+    if (moon) return tr("g.kb.moon", { M, A, D });
     if (paladin) return tr("g.kb.paladin", { M, A, D });
     if (samurai) return tr("g.kb.samurai", { M, A, D });
     if (shinobi) return tr("g.kb.shinobi", { M, A, D });
@@ -6466,7 +6513,8 @@ export class Game {
 
   /** Qobiliyat nomi: dash / teleport / orqaga sakrash / sirpanish */
   private dashName() {
-    const { mage, hunter, gunner, paladin, shinobi, priestess, wolf } = this.player;
+    const { mage, hunter, gunner, paladin, shinobi, priestess, wolf, moon } = this.player;
+    if (moon) return tr("g.dn.moon");
     if (paladin) return tr("g.dn.paladin");
     if (shinobi) return tr("g.dn.shinobi");
     if (priestess) return tr("g.dn.priestess");
@@ -6482,6 +6530,7 @@ export class Game {
     if (!this.touch) return `${actionKey(this.input.keyBinds, "dash")} — ${this.dashName()}`;
     const { mage, hunter, gunner, paladin } = this.player;
     const button = touchLabels(this.hero).dash.text;
+    if (this.player.moon) return tr("g.btn.moon", { button });
     if (paladin) return tr("g.btn.paladin", { button });
     if (this.player.shinobi) return tr("g.btn.shinobi", { button });
     if (this.player.priestess) return tr("g.btn.priestess", { button });
@@ -6501,7 +6550,7 @@ export class Game {
   /** Birinchi o'yin ko'rsatmalari: HUD chiziqlari ostida, chap tomonda. */
   private renderHints() {
     const c = this.ctx;
-    const { mage, hunter, gunner, paladin, samurai, shinobi, priestess, wolf } = this.player;
+    const { mage, hunter, gunner, paladin, samurai, shinobi, priestess, wolf, moon } = this.player;
     const k = this.input.keyBinds;
     const A = actionKey(k, "attack"),
       D = actionKey(k, "dash");
@@ -6517,7 +6566,15 @@ export class Game {
           dodge: tr("g.hk.s.dodge", { D }),
           parry: tr("g.hk.s.parry", { A }),
         };
-    const base: Record<"attack" | "spin" | "dash", string> = wolf
+    const base: Record<"attack" | "spin" | "dash", string> = moon
+      ? this.touch
+        ? { attack: tr("g.h.o.attack"), spin: tr("g.h.o.spin"), dash: tr("g.h.o.dash") }
+        : {
+            attack: tr("g.hk.o.attack", { A }),
+            spin: tr("g.hk.o.spin", { A }),
+            dash: tr("g.hk.o.dash", { D }),
+          }
+      : wolf
       ? this.touch
         ? { attack: tr("g.h.w.attack"), spin: tr("g.h.w.spin"), dash: tr("g.h.w.dash") }
         : {
@@ -6603,7 +6660,7 @@ export class Game {
     const label: Record<Hint, string> = { ...base, ...tips };
     // Ovchida HUD'da uchinchi (tuzoq) chizig'i, Merganda tutun chizig'i va baraban bor —
     // ko'rsatmalar pastroqda
-    const top = gunner ? 40 : hunter || paladin || samurai || wolf ? 28 : 24;
+    const top = gunner ? 40 : hunter || paladin || samurai || wolf || moon ? 28 : 24;
     const w = Math.max(...this.hints.map((h) => label[h].length)) * 5 + 12;
     px(c, "rgba(8,4,16,0.6)", 4, top, w, this.hints.length * 10 + 4);
     const blink = Math.floor(this.time * 3) % 2 ? "#ffcc33" : "#8a6a1a";

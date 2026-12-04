@@ -31,6 +31,7 @@ export type AchievementId =
   | "winShinobi"
   | "winPriestess"
   | "winWolf"
+  | "winMoon"
   | "firstIai"
   | "dodge10"
   | "parryBoss"
@@ -293,6 +294,15 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     },
     get desc() {
       return t("ach.winWolf.desc");
+    },
+  },
+  {
+    id: "winMoon",
+    get name() {
+      return t("ach.winMoon.name");
+    },
+    get desc() {
+      return t("ach.winMoon.desc");
     },
   },
   {

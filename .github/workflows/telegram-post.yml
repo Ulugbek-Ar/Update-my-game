@@ -35,6 +35,10 @@ on:
         description: 'Vertikal video: "version" (bo''sh = joriy) uchun TikTok/Shorts/Reels videosini qayta yasab faqat muallifga yuborish (kanalga post yuborilmaydi)'
         type: boolean
         default: false
+      patch:
+        description: "Lovable'dan gzip+base64 patch (faqat shu ishga qo'llanadi, saqlanmaydi)"
+        required: false
+        default: ""
 
 concurrency:
   group: telegram-post
@@ -54,6 +58,15 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: ${{ inputs.seed && '0' || '1' }}
+
+      - name: Lovable patchni qo'llash
+        if: ${{ inputs.patch != '' }}
+        env:
+          PATCH_B64: ${{ inputs.patch }}
+        run: |
+          echo "$PATCH_B64" | base64 -d | gunzip > "$RUNNER_TEMP/lovable.patch"
+          git apply --check "$RUNNER_TEMP/lovable.patch"
+          git apply "$RUNNER_TEMP/lovable.patch"
 
       - name: Avvalgi versiyalarni belgilash
         if: ${{ inputs.seed }}
@@ -219,6 +232,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Lovable patchni qo'llash
+        if: ${{ inputs.patch != '' }}
+        env:
+          PATCH_B64: ${{ inputs.patch }}
+        run: |
+          echo "$PATCH_B64" | base64 -d | gunzip > "$RUNNER_TEMP/lovable.patch"
+          git apply --check "$RUNNER_TEMP/lovable.patch"
+          git apply "$RUNNER_TEMP/lovable.patch"
+
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -257,6 +279,7 @@ jobs:
     uses: ./.github/workflows/android.yml
     with:
       skip_release: true
+      patch: ${{ inputs.patch }}
     secrets: inherit
 
   apk-send:

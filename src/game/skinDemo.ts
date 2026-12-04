@@ -24,6 +24,7 @@ import {
   type Streak,
 } from "./samuraiFx";
 import { renderShuriken } from "./shinobiFx";
+import { renderMoonBolt } from "./moonFx";
 
 export const DEMO_W = 128;
 export const DEMO_H = 64;
@@ -187,7 +188,7 @@ export class SkinDemo {
       // oldinga sirpanib, yarmida qaytadi
       const d = (k - 2.0) / 0.6;
       const nx = this.home + Math.sin(d * Math.PI) * 44 * (melee(this.hero) ? -1 : 1);
-      if (this.hero === "mage") {
+      if (this.hero === "mage" || this.hero === "moon") {
         if (d > 0.45 && this.x === this.home) {
           // teleport: ikki joyda tutun va uchqun
           heroBurst(this.fx, this.look, this.home, FLOOR_Y, T.shade, 14, 30, 3);
@@ -200,7 +201,7 @@ export class SkinDemo {
         heroTrail(this.fx, this.look, this.x, FLOOR_Y + 2, T.trail);
       }
     } else if (this.x !== this.home && ph === "idle") {
-      if (this.hero === "mage") {
+      if (this.hero === "mage" || this.hero === "moon") {
         heroBurst(this.fx, this.look, this.x, FLOOR_Y, T.mist, 8, 25, 3);
         heroBurst(this.fx, this.look, this.home, FLOOR_Y, T.hot, 10, 60, 1);
       }
@@ -284,7 +285,8 @@ export class SkinDemo {
   private enter(ph: DemoPhase) {
     const T = this.look.theme;
     const y = FLOOR_Y - 2;
-    const ranged = this.hero === "mage" || this.hero === "hunter" || this.hero === "gunner";
+    const ranged =
+      this.hero === "mage" || this.hero === "hunter" || this.hero === "gunner" || this.hero === "moon";
     if (ph === "attack") {
       if (ranged) {
         this.shots.push({ x: this.x + 10, y, vx: 150, vy: 0, strong: false, life: 1 });
@@ -300,6 +302,8 @@ export class SkinDemo {
       } else if (this.hero === "hunter")
         this.shots.push({ x: this.x + 10, y, vx: 190, vy: 0, strong: true, life: 1 });
       else if (this.hero === "mage") this.hit(this.x + 26, y);
+      else if (this.hero === "moon")
+        this.shots.push({ x: this.x + 10, y, vx: 190, vy: 0, strong: true, life: 1 });
       else {
         heroBurst(this.fx, this.look, this.x, FLOOR_Y, T.glow, 18, 110, 2);
         heroBurst(this.fx, this.look, this.x, FLOOR_Y, T.accent, 10, 80, 2);
@@ -353,7 +357,8 @@ export class SkinDemo {
         : state === "walk"
           ? Math.floor(this.t * 10) % 4
           : Math.floor(this.t * 2.5) % 2;
-    const hidden = this.hero === "mage" && ph === "dash" && Math.abs(k - 2.3) < 0.1;
+    const hidden =
+      (this.hero === "mage" || this.hero === "moon") && ph === "dash" && Math.abs(k - 2.3) < 0.1;
     if (!hidden) {
       c.globalAlpha = ph === "dash" ? 0.75 : 1;
       // orqaga sirpanishda chapga qaraydi
@@ -530,6 +535,13 @@ export class SkinDemo {
       px(c, T.hot, s.x - 1, s.y - 2, 2, 4);
       px(c, T.core, s.x - 1, s.y - 1, 2, 2);
       px(c, T.glint, s.x - 1, s.y - 1, 1, 1);
+    } else if (this.hero === "moon") {
+      renderMoonBolt(
+        c,
+        { x: s.x, y: s.y, vx: s.vx, vy: s.vy, size: s.strong ? 6 : 3, power: s.strong ? 2 : 1 },
+        this.t,
+        T,
+      );
     } else if (this.hero === "hunter") {
       const len = s.strong ? 9 : 6;
       if (s.strong) {

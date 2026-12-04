@@ -45,6 +45,7 @@ import {
   priestessPortraitPixels,
 } from "./priestessPortrait";
 import { WOLF_PORTRAIT_COLORS, WOLF_PORTRAIT_GRID, wolfPortraitPixels } from "./wolfPortrait";
+import { MOON_PORTRAIT_COLORS, MOON_PORTRAIT_GRID, moonPortraitPixels } from "./moonPortrait";
 
 /** Portret to'ri (kvadrat): Ritsar, Paladin va Samurayda 96 (katta, batafsil) */
 export function portraitGrid(hero: Hero) {
@@ -64,7 +65,9 @@ export function portraitGrid(hero: Hero) {
                 ? PRIESTESS_PORTRAIT_GRID
                 : hero === "wolf"
                   ? WOLF_PORTRAIT_GRID
-                  : PALADIN_PORTRAIT_GRID;
+                  : hero === "moon"
+                    ? MOON_PORTRAIT_GRID
+                    : PALADIN_PORTRAIT_GRID;
 }
 
 /** Paladin portreti kadrlari: tirqishdagi nur kuchayib boradi, toj yaltiraydi */
@@ -93,6 +96,8 @@ export const PRIESTESS_PORTRAIT_VARIANTS = ["", "glow", "light"] as const;
 
 /** Varvar portreti kadrlari: sokin (ko'k ko'zlar) → g'azab (qizil ko'zlar) → oy yonadi, panjalar yaltiraydi */
 export const WOLF_PORTRAIT_VARIANTS = ["", "fury", "moon"] as const;
+/** Oy kohini: ibodat → to'lin oy yonadi → ko'zlar ochilib kumush nur chaqnaydi */
+export const MOON_PORTRAIT_VARIANTS = ["", "glow", "light"] as const;
 
 const hex2 = (v: number) =>
   Math.round(Math.max(0, Math.min(255, v)))
@@ -186,6 +191,8 @@ const SKIN_TINTS: Partial<Record<Hero, readonly SkinTint[]>> = {
   priestess: [g(2, 5, [1, 2], 0.75), g(6, 10, [3], 0.8), g(11, 13, [3], 0.75)],
   // Bo'ri-qiz: po'lat zirh, mo'yna va oltin skin rangida; oy (fon), teri, soch, ko'zlar qoladi
   wolf: [g(6, 10, [1, 2], 0.9, [0.1, 0.95]), g(11, 13, [2], 0.7), g(14, 16, [3], 0.75)],
+  // Oy kohini: libos, oy nuri va kumush hoshiya skin rangida; teri, soch va kapalak qoladi
+  moon: [g(2, 5, [1, 2], 0.8), g(11, 14, [3], 0.75)],
 };
 
 /** Skin ranglaridan qorong'idan yorug'ga ton shkalasi */
@@ -235,6 +242,7 @@ const BASE_COLORS: Partial<Record<Hero, readonly string[]>> = {
   shinobi: SHINOBI_PORTRAIT_COLORS,
   priestess: PRIESTESS_PORTRAIT_COLORS,
   wolf: WOLF_PORTRAIT_COLORS,
+  moon: MOON_PORTRAIT_COLORS,
 };
 
 /**
@@ -311,6 +319,13 @@ export function portraitPixels(hero: Hero, variant = ""): Uint8Array | null {
         WOLF_PORTRAIT_VARIANTS.indexOf(variant as (typeof WOLF_PORTRAIT_VARIANTS)[number]),
       ),
     );
+  if (hero === "moon")
+    return moonPortraitPixels(
+      Math.max(
+        0,
+        MOON_PORTRAIT_VARIANTS.indexOf(variant as (typeof MOON_PORTRAIT_VARIANTS)[number]),
+      ),
+    );
   if (hero === "shinobi")
     return shinobiPortraitPixels(
       Math.max(
@@ -372,6 +387,7 @@ export const PORTRAIT_FRAMES: Record<Hero, readonly string[]> = {
   shinobi: SHINOBI_PORTRAIT_VARIANTS,
   priestess: PRIESTESS_PORTRAIT_VARIANTS,
   wolf: WOLF_PORTRAIT_VARIANTS,
+  moon: MOON_PORTRAIT_VARIANTS,
 };
 
 /**

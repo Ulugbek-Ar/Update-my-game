@@ -195,6 +195,7 @@ export class RealmMirror {
         bullet: kind === 2,
         wave: kind === 3,
         shuriken: kind === 4,
+        moon: kind === 5,
         owner: "",
         life: 1,
         hitSet: new Set<number>(),
@@ -315,6 +316,18 @@ export class RealmMirror {
         const last = p.trail[p.trail.length - 1];
         if (p.dashing && (!last || Math.hypot(p.x - last.x, p.y + 4 - last.y) >= TRAIL_STEP))
           p.trail.push({ x: p.x, y: p.y + 4, life: p.trailLife });
+      }
+      if (p.moon) {
+        // Oy kohini: zaryad va OY NURI kadri; doira hayoti klientda so'nadi
+        p.charge = a[11] & PF_CHARGE ? 0.2 : 0;
+        const beaming = !!(a[11] & PF_BEAM);
+        if (beaming && p.spinTimer <= 0) {
+          p.moonWells.push({ x: p.x, y: p.y + 6, life: p.moonWellLife, maxLife: p.moonWellLife, r: p.moonWellR });
+          while (p.moonWells.length > 3) p.moonWells.shift();
+        }
+        p.spinTimer = beaming ? BEAM_TIME * 0.6 : 0;
+        for (const w of p.moonWells) w.life -= dt;
+        p.moonWells = p.moonWells.filter((w) => w.life > 0);
       }
       if (p.wolf) {
         // Bo'ri-qiz: qaysi panja, sakrash zaryadi, sakrash (havodan qo'nishgacha), g'azab ko'zlari

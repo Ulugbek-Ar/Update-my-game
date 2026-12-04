@@ -12,8 +12,18 @@ on:
     branches: [main]
     paths: [src/game/version.ts]
   workflow_dispatch:
+    inputs:
+      patch:
+        description: "Lovable'dan gzip+base64 patch (faqat shu buildga)"
+        required: false
+        default: ""
   workflow_call:
     inputs:
+      patch:
+        description: "Lovable'dan gzip+base64 patch (faqat shu buildga)"
+        required: false
+        default: ""
+        type: string
       skip_release:
         description: "Release'ga yuklamaslik (faqat artefakt)"
         type: boolean
@@ -43,6 +53,15 @@ jobs:
       version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Lovable patchni qo'llash
+        if: ${{ inputs.patch != '' }}
+        env:
+          PATCH_B64: ${{ inputs.patch }}
+        run: |
+          echo "$PATCH_B64" | base64 -d | gunzip > "$RUNNER_TEMP/lovable.patch"
+          git apply --check "$RUNNER_TEMP/lovable.patch"
+          git apply "$RUNNER_TEMP/lovable.patch"
 
       - uses: oven-sh/setup-bun@v2
 

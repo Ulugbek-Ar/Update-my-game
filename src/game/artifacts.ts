@@ -33,7 +33,8 @@ export type ArtifactId =
   | "iaireset"
   | "smokecharm"
   | "prayerbeads"
-  | "wolffang";
+  | "wolffang"
+  | "mooncharm";
 
 export interface Artifact {
   id: ArtifactId;
@@ -545,6 +546,29 @@ export const ARTIFACTS: readonly Artifact[] = [
       "..kwXwk..",
       "...kwk...",
       "....k....",
+    ],
+  },
+  {
+    id: "mooncharm",
+    get name() {
+      return tr("art.mooncharm.name");
+    },
+    get desc() {
+      return tr("art.mooncharm.desc");
+    },
+    color: "#d9e8ff",
+    dark: "#34477c",
+    hero: "moon",
+    icon: [
+      "...kkk...",
+      "..kXXk...",
+      ".kXwk....",
+      "kXk......",
+      "kXk......",
+      "kXk......",
+      ".kXXk....",
+      "..kXXXk..",
+      "...kkk...",
     ],
   },
 ];

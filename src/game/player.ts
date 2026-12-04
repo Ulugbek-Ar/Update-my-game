@@ -12,6 +12,7 @@ import { SAMURAI_FRAME, SAMURAI_FRAMES, renderSprite, type SpritePalette } from 
 import { SHINOBI_FRAME, SHINOBI_FRAMES } from "./shinobiSprites";
 import { PRIESTESS_FRAME, PRIESTESS_FRAMES } from "./priestessSprites";
 import { WOLF_FRAME, WOLF_FRAMES, renderWolfEyes } from "./wolfSprites";
+import { MOON_FRAME, MOON_FRAMES } from "./moonSprites";
 import { sfx } from "./audio";
 import type { Hero } from "./hero";
 import type { FlairKind, ToneKind } from "./skinFx";
@@ -315,10 +316,38 @@ export const BLOOD_HITS = 15;
 /** OY G'AZABI (super kartasi): superdan keyingi g'azab shuncha uzoqroq */
 export const MOON_RAGE = 3;
 
+/**
+ * OY KOHINI (id "moon"): 5 yurak, tezlik 96. Hilol snaryadlari uzoqdan uradi; OY NURI kuchli,
+ * teshuvchi hilol otadi va OY DOIRASI ochadi. OY SOYASI — qisqa teleport, tushgan joyda ham doira.
+ */
+export const MOON_MAX_HP = 5;
+export const MOON_SPEED = 96;
+export const MOON_CD = 0.4;
+export const MOON_BOLT_SPEED = 190;
+export const MOON_TELEPORT_DIST = 58;
+export const MOON_DASH_CD = 1;
+export const MOON_LIGHT_CD = 3.2;
+export const MOON_LIGHT_CHARGE = 0.55;
+export const MOON_WELL_LIFE = 4;
+export const MOON_WELL_R = 26;
+export const MOON_WELL_MAX = 3;
+
 export interface TrailDot {
   x: number;
   y: number;
   life: number;
+}
+
+export interface MoonWell {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
+  r: number;
+}
+
+export function inMoonWell(wells: readonly MoonWell[], b: { x: number; y: number }) {
+  return wells.some((w) => w.life > 0 && Math.hypot(b.x - w.x, b.y - w.y) < w.r);
 }
 
 /** Nuqta Rohiba izining ustidami (radius TRAIL_R) */
@@ -391,6 +420,8 @@ export interface Bolt {
   reflect?: "arrow" | "fire" | "blue";
   /** Ninja shurikeni (aylanib uchadi; masofasi `range`) */
   shuriken?: boolean;
+  /** Oy kohinining hilol snaryadi (kuchlisi teshib o'tadi) */
+  moon?: boolean;
 }
 
 /** Faol IAI sirpanishi */
@@ -697,6 +728,13 @@ export class Player implements Body {
   furied = false;
   /** Joriy sakrash yerga tushdi (bir sakrashda bir marta) */
   leapLanded = true;
+  /** Oy kohini: faol davolovchi doiralar va kartalar bilan kengaygan radius/umr */
+  moonWells: MoonWell[] = [];
+  moonWellLife = MOON_WELL_LIFE;
+  moonWellR = MOON_WELL_R;
+  /** Kartalar: OY BARAKASI (super qo'shimcha davolaydi), KUMUSH OQIM (qayta tiklanishlar) */
+  moonGrace = false;
+  silverFlow = false;
   /**
    * Afsonaviy skin animatsiyasi (skinFx.ts; null — yo'q). "moon" (Qizil oy): IAI dan keyin katanani
    * qinga qaytarish kadri. Faqat ko'rinish — satr (son/mantiqiy emas): skin kuch bermaydi
@@ -865,6 +903,26 @@ export class Player implements Body {
       };
       this.anim.defs.attack = { frames: 3, frameTime: CLAW_TIME / 3, loop: false };
     }
+    if (hero === "moon") {
+      this.hp = this.maxHp = MOON_MAX_HP;
+      this.speed = MOON_SPEED;
+      this.attackCd = MOON_CD;
+      this.dashCd = MOON_DASH_CD;
+      this.spinCd = MOON_LIGHT_CD;
+      this.chargeTime = MOON_LIGHT_CHARGE;
+      this.boltSpeed = MOON_BOLT_SPEED;
+      this.boltSize = 6;
+      this.anim.defs.idle = {
+        frames: MOON_FRAMES.idle,
+        frameTime: 1 / MOON_FRAMES.idle,
+        loop: true,
+      };
+      this.anim.defs.walk = {
+        frames: MOON_FRAMES.walk,
+        frameTime: 0.48 / MOON_FRAMES.walk,
+        loop: true,
+      };
+    }
   }
 
   get mage() {
@@ -897,6 +955,10 @@ export class Player implements Body {
 
   get wolf() {
     return this.hero === "wolf";
+  }
+
+  get moon() {
+    return this.hero === "moon";
   }
 
   /** Bo'ri-qiz g'azabda (hujum tezroq, ko'zlar qizil) */
@@ -1043,9 +1105,9 @@ export class Player implements Body {
     return this.hideT > 0;
   }
 
-  /** Masofadan uradigan qahramon (Sehrgar shari, Ovchi va Mergan o'qi) */
+  /** Masofadan uradigan qahramon (Sehrgar shari, Ovchi, Mergan o'qi va Oy hiloli) */
   get ranged() {
-    return this.mage || this.hunter || this.gunner;
+    return this.mage || this.hunter || this.gunner || this.moon;
   }
 
   get dead() {
@@ -1290,7 +1352,7 @@ export class Player implements Body {
         ? ({ x: this.x, y: this.y + 2, size: this.leapR * 2 } as Body)
         : null;
     // aylana zarba — o'yinchi atrofidagi katta maydon (Ovchida kuchli o'q, Merganda o'qlar uchadi)
-    if (this.spinning && !this.hunter && !this.gunner && !this.shinobi)
+    if (this.spinning && !this.hunter && !this.gunner && !this.shinobi && !this.moon)
       return { x: this.x, y: this.y, size: this.reach * 2.4 } as Body;
     // Sehrgar va Ovchining oddiy zarbasi — shar/o'q, u alohida uchadi
     if (this.attackTimer <= 0 || this.ranged) return null;
@@ -1364,6 +1426,7 @@ export class Player implements Body {
       this.tickTrail(dt);
       this.tickPalmFx(dt);
     }
+    if (this.moon) this.tickMoonWells(dt);
     if (this.wolf) this.tickRage(dt);
     if (this.chill > 0) this.chill -= dt;
     if (this.snare > 0) this.snare -= dt;
@@ -1411,7 +1474,7 @@ export class Player implements Body {
       if (this.dashTimer <= 0) this.guardAge = 0;
       // Mergan sirpanish oxirida barabanga o'q soladi
       if (this.dashTimer <= 0 && this.gunner) this.slideReload();
-      if (this.mage) return;
+      if (this.mage || this.moon) return;
       const sp = this.iai
         ? this.iai.speed
         : this.hunter
@@ -1463,7 +1526,7 @@ export class Player implements Body {
       const l = Math.hypot(dx, dy) || 1;
       this.dashX = dx / l;
       this.dashY = dy / l;
-      this.dashTimer = this.wolf ? RUSH_TIME : DASH_TIME;
+      this.dashTimer = this.wolf ? RUSH_TIME : this.moon ? TELEPORT_TIME : DASH_TIME;
       this.dashCharges--;
       this.dashCooldown = this.dashCd;
       this.attackTimer = 0;
@@ -1488,13 +1551,15 @@ export class Player implements Body {
       }
       sfx.dash();
       if (this.tone) sfx.skinTone(this.tone, 0.6);
-      if (this.mage) {
+      if (this.mage || this.moon) {
         // teleport: bir zumda sakrab o'tadi, qisqa vaqt ko'rinmaydi va daxlsiz
         this.teleportFrom = { x: this.x, y: this.y };
-        this.x += this.dashX * TELEPORT_DIST;
-        this.y += this.dashY * TELEPORT_DIST;
+        const dist = this.moon ? MOON_TELEPORT_DIST : TELEPORT_DIST;
+        this.x += this.dashX * dist;
+        this.y += this.dashY * dist;
         this.dashTimer = TELEPORT_TIME;
         this.clamp(this);
+        if (this.moon) this.addMoonWell(this.x, this.y + 6);
         this.anim.set("idle");
         return;
       }
@@ -1544,6 +1609,10 @@ export class Player implements Body {
           this.spinTimer = BEAM_TIME;
           this.beamed = true;
           sfx.palmBeam();
+        } else if (this.moon) {
+          // OY NURI: teshuvchi hilol va oyog'i ostida davolovchi OY DOIRASI
+          this.addMoonWell(this.x, this.y + 6);
+          sfx.holyStep();
         } else if (this.wolf) {
           // BO'RI SAKRASHI: qarab turgan (yoki joystik) tomonga sakraydi, qo'nishda zarba (tickLeap)
           this.spinTimer = LEAP_TIME;
@@ -1566,8 +1635,8 @@ export class Player implements Body {
         } else sfx.spin();
         if (this.tone) sfx.skinTone(this.tone, 1.3);
         this.anim.set("attack", true);
-        // Ovchi: kuchaytirilgan o'q — hamma dushmanni teshib o'tadi, 2x zarar
-        if (this.hunter) this.shoot(true);
+        // Ovchi kuchli o'qi va Oy nuri — hamma dushmanni teshib o'tadi
+        if (this.hunter || this.moon) this.shoot(true);
         // Mergan: barabanni bo'shatish — qolgan hamma o'q 0.4s ichida yelpig'ich bo'lib uchadi
         if (this.gunner) this.startFan();
       }
@@ -1699,6 +1768,20 @@ export class Player implements Body {
     else this.blessT = 0;
   }
 
+  /** OY DOIRASI: bir vaqtda ko'pi bilan MOON_WELL_MAX ta, eng eskisi almashadi. */
+  private addMoonWell(x: number, y: number) {
+    this.moonWells.push({ x, y, life: this.moonWellLife, maxLife: this.moonWellLife, r: this.moonWellR });
+    while (this.moonWells.length > MOON_WELL_MAX) this.moonWells.shift();
+  }
+
+  /** Doirada turgan Oy kohini sekin jon tiklaydi (Rohiba bilan bir xil davolash chegarasi). */
+  private tickMoonWells(dt: number) {
+    for (const w of this.moonWells) w.life -= dt;
+    this.moonWells = this.moonWells.filter((w) => w.life > 0);
+    if (inMoonWell(this.moonWells, { x: this.x, y: this.y + 6 })) this.bless(dt);
+    else this.blessT = 0;
+  }
+
   /** Ko'rinmaslikdan keyingi birinchi hujum: ko'paytuvchi qaytadi, ko'rinmaslik buziladi. */
   private takeAmbush() {
     if (!this.ambushReady) return 1;
@@ -1823,13 +1906,14 @@ export class Player implements Body {
         y: this.y + this.fy * 8 - 2,
         vx: Math.cos(a) * speed,
         vy: Math.sin(a) * speed,
-        size: this.boltSize + (power ? 2 : 0),
-        // kuchaytirilgan o'q hamma dushmandan o'tadi
-        left: power ? 99 : 1 + this.pierce,
+        size: this.boltSize + (power ? (this.moon ? 4 : 2) : 0),
+        // kuchaytirilgan o'q va Oy nuri hamma dushmandan o'tadi
+        left: power && (this.hunter || this.moon) ? 99 : 1 + this.pierce,
         hit: [],
         ...(this.hunter
           ? { arrow: true, power: power ? this.strongMul : 1, poison: this.poisonTip }
           : {}),
+        ...(this.moon ? { moon: true, ...(power ? { power: this.strongMul } : {}) } : {}),
       });
     }
   }
@@ -2105,8 +2189,8 @@ export class Player implements Body {
   }
 
   render(ctx: CanvasRenderingContext2D) {
-    // teleport paytida sehrgar ko'rinmaydi
-    if (this.dashing && this.mage) return;
+    // teleport paytida Sehrgar va Oy kohini ko'rinmaydi
+    if (this.dashing && (this.mage || this.moon)) return;
     // MING KESIM: zarba paytida Samuray ko'zdan yo'qolgan
     if (this.casting && this.superHidden && !this.dead) return;
     if (this.dashing) ctx.globalAlpha = 0.7;
@@ -2134,10 +2218,11 @@ export class Player implements Body {
     if (this.shinobi) [state, frame] = this.shinobiFrame();
     if (this.priestess) [state, frame] = this.priestessFrame();
     if (this.wolf) [state, frame] = this.wolfFrame();
+    if (this.moon) [state, frame] = this.moonFrame();
     // vizual qatlam (heroAnim.ts): oraliq kadr, burilish va zarba siqilishi — faqat ko'rinish
     const plain = state === this.anim.state && frame === this.anim.frame;
     const sub =
-      plain && !this.samurai && !this.shinobi && !this.priestess && !this.wolf
+      plain && !this.samurai && !this.shinobi && !this.priestess && !this.wolf && !this.moon
         ? subFrame(this.anim)
         : 0;
     const [sx, sy] = plain ? heroScale(this.vis, this.anim) : [1, 1];
@@ -2248,6 +2333,19 @@ export class Player implements Body {
     if (this.spinTimer > 0) return ["attack", F.beam];
     if (this.charge >= Math.min(0.2, this.chargeTime)) return ["attack", F.aim];
     if (a.state === "attack") return ["attack", (this.palm ? F.left : 0) + Math.min(2, a.frame)];
+    return [a.state, a.frame];
+  }
+
+  /** Oy kohini: hilol otish, OY NURI zaryadi, teleport va TO'LIN OY pozalari. */
+  moonFrame(): [AnimState, number] {
+    const F = MOON_FRAME;
+    const a = this.anim;
+    if (this.casting && this.superFrame >= 0 && !this.dead) return ["attack", this.superFrame];
+    if (this.dead || a.state === "hurt") return [a.state, a.frame];
+    if (this.dashing) return ["attack", F.dash];
+    if (this.spinTimer > 0) return ["attack", F.beam];
+    if (this.charge >= Math.min(0.2, this.chargeTime)) return ["attack", F.aim];
+    if (a.state === "attack") return ["attack", Math.min(2, a.frame)];
     return [a.state, a.frame];
   }
 

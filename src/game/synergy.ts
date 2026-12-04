@@ -203,6 +203,18 @@ export const TAGS: Record<Tag, TagDef> = {
       return tr("syn.three.wolf");
     },
   },
+  hilol: {
+    get name() {
+      return tr("syn.hilol");
+    },
+    color: "#a9c8ff",
+    get two() {
+      return tr("syn.heroTwo");
+    },
+    get three() {
+      return tr("syn.three.moon");
+    },
+  },
   // SUPER kartalari kam (har superda 2 ta) — ikkalasi yig'ilsa sinergiya ochiladi (TAG_NEED)
   super: {
     get name() {
@@ -230,6 +242,7 @@ export const HERO_TAG: Record<Hero, Tag> = {
   shinobi: "soya",
   priestess: "lotos",
   wolf: "bori",
+  moon: "hilol",
 };
 
 export const ALL_TAGS = Object.keys(TAGS) as Tag[];
@@ -282,7 +295,7 @@ function applyThree(tag: Tag, p: Player) {
   else if (p.hero === "gunner") p.fanPierce = true;
   else if (p.hero === "shinobi") p.ambushMul = Math.max(p.ambushMul, 3);
   else if (p.hero === "priestess") p.strongMul = 3;
-  else if (p.hero === "wolf") p.strongMul = 3;
+  else if (p.hero === "wolf" || p.hero === "moon") p.strongMul = 3;
   // Sehrgar: teleport portlashi — Game
 }
 
@@ -330,6 +343,8 @@ export const TAG_ICONS: Record<Tag, readonly string[]> = {
   lotos: ["...k...", "..kXk..", "k.kXk.k", "kXkwkXk", "kXXwXXk", ".kXXXk.", "kkkkkkk"],
   // bo'ri boshi: ikki quloq va ko'zlar
   bori: ["k.....k", "kXk.kXk", "kXXXXXk", "kXwXwXk", ".kXXXk.", "..kXk..", "...k..."],
+  // hilol
+  hilol: ["..kkkk.", ".kXXk..", "kXwk...", "kXk....", "kXk....", ".kXXk..", "..kkkk."],
   // super shari: shisha shar ichida suyuqlik
   super: [".kkkkk.", "kw....k", "k.w...k", "kXXXXXk", "kXXwXXk", "kXXXXXk", ".kkkkk."],
 };

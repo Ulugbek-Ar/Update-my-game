@@ -53,7 +53,7 @@ Har retseptdan keyin: `npm run lint`, `npx vitest run`. Grep yo'riqnomasi: eng y
 `grep -rn '"wolf"\|wolf' src --include=*.ts --include=*.tsx | grep -v test` bilan top va shu
 joylarning hammasiga yangi narsani qo'sh.
 
-### Qahramon (namuna: "wolf" va "priestess")
+### Qahramon (namuna: "wolf", "priestess" va "moon")
 
 1. `src/game/hero.ts` — `Hero` turiga id, `HERO_THEME`, `HERO_LIST` yozuvi (rol, nom, tavsif kalitlari).
 2. `src/game/player.ts` — jon, tezlik, hujum/kuchli/dash shoxlari; `src/game/synergy.ts` `HERO_TAG`.

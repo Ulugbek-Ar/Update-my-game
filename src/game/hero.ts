@@ -9,7 +9,8 @@ export type Hero =
   | "samurai"
   | "shinobi"
   | "priestess"
-  | "wolf";
+  | "wolf"
+  | "moon";
 
 export const HERO_KEY = "pixel-rpg-hero";
 
@@ -110,6 +111,15 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     trail: "rgba(127,176,255,0.8)",
     uiText: "#b8d4ff",
     empty: "#16203a",
+  },
+  // Oy kohini: to'q tun, kumush soch va sovuq oq-ko'k oy nuri
+  moon: {
+    accent: "#a9c8ff",
+    accentDark: "#34477c",
+    glow: "#eef4ff",
+    trail: "rgba(169,200,255,0.8)",
+    uiText: "#d9e8ff",
+    empty: "#141e38",
   },
 };
 
@@ -224,6 +234,8 @@ export const PRIESTESS_PRICE = 600;
  * va eng tez qo'l jangchisi — g'azab to'planganda hujumi yanada tezlashadi.
  */
 export const WOLF_PRICE = 600;
+/** Oy kohini — rejalashtirilgan 10-qahramon, boshqa kech qahramonlar bilan bir narxda. */
+export const MOON_PRICE = 600;
 
 export const HERO_LIST: readonly HeroInfo[] = [
   {
@@ -332,6 +344,18 @@ export const HERO_LIST: readonly HeroInfo[] = [
     price: WOLF_PRICE,
     get desc() {
       return t("hero.wolf.desc");
+    },
+  },
+  {
+    id: "moon",
+    role: "caster",
+    get name() {
+      return t("hero.moon.name");
+    },
+    theme: HERO_THEME.moon,
+    price: MOON_PRICE,
+    get desc() {
+      return t("hero.moon.desc");
     },
   },
 ];

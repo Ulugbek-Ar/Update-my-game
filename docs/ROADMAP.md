@@ -4,7 +4,7 @@ Kod xaritasi: `docs/ARCHITECTURE.md`. Versiya va kanal posti qoidasi: `CLAUDE.md
 
 ## Qahramonlar (reja: 10 ta)
 
-**TAYYOR — 9 ta:**
+**TAYYOR — 10 ta:**
 
 1. Ritsar (`knight`).
 2. Sehrgar (`mage`) — YOVUZ sehrgar.
@@ -15,14 +15,7 @@ Kod xaritasi: `docs/ARCHITECTURE.md`. Versiya va kanal posti qoidasi: `CLAUDE.md
 7. Ninja (`shinobi`) — do'st so'ragan.
 8. Rohiba (`priestess`).
 9. Bo'ri-qiz varvar (`wolf`).
-
-**QOLGAN — 10) Oy kohini (Moon Priestess, id `"moon"`)** — davolovchi, Rohibaning (quyosh) oy juftligi.
-
-- Ko'rinishi: uzun oppoq soch, peshonada hilol, yuzda oq bo'yoq chiziqlari, to'q kapalak va oq gulli
-  toj, kumush va to'q ko'k YOPIQ libos, hilolli tayoq.
-- Hujumi — hilol snaryad; kuchli hujum — "Oy nuri"; dash — "Oy soyasi" (teleport);
-  davolash — "Oy doirasi"; super — "To'lin oy".
-- Qo'shish tartibi: `docs/ARCHITECTURE.md` → "Qahramon" va "Super" retseptlari (namuna: `wolf`, `priestess`).
+10. Oy kohini (`moon`) — hilol snaryadlari, Oy nuri, Oy soyasi teleporti, davolovchi Oy doirasi va To'lin oy superi.
 
 "Ovchi qiz" — alohida qahramon emas, Ovchi skini.
 
@@ -41,7 +34,7 @@ Qiz qahramonlarni kiyim emas, XARAKTER yoqimli qiladi — o'yin bolalar uchun ha
 
 ## Versiyalar
 
-- 3.x da davom etiladi (oxirgisi 3.23.0).
+- 3.x da davom etiladi (oxirgisi 3.24.0).
 - Kanalga APK avtomatik faqat x.y.0 versiyada, y 10 ga karrali bo'lsa (`src/lib/apk.ts`);
   qolganida — Actions'da qo'lda "APK yuborish".
 - Play Market — v5.0; keyin 5.x.y kichik yangilanishlar va oyiga bitta 5.(x+1).0 reliz.

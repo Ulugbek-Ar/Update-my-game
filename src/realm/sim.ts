@@ -14,6 +14,7 @@ import {
   PARRY_STUN,
   Player,
   inTrail,
+  inMoonWell,
   LEAP_STUN,
   RUSH_MUL,
   RUSH_KNOCK,
@@ -1610,6 +1611,10 @@ export class RealmSim {
         this.events.push({ type: "heal", pid: rp.id, x: p.x, y: p.y });
       }
     }
+    if (p.moon && p.mended) {
+      p.mended = false;
+      this.events.push({ type: "heal", pid: rp.id, x: p.x, y: p.y });
+    }
     if (p.wolf) this.updateWolf(rp);
     this.blessFromTrails(rp, dt);
     this.updateLava(rp, dt);
@@ -1801,14 +1806,20 @@ export class RealmSim {
    */
   private blessFromTrails(rp: RealmPlayer, dt: number) {
     const p = rp.p;
-    if (p.priestess || p.dead) return;
+    if (p.priestess || p.moon || p.dead) return;
     const foot = { x: p.x, y: p.y + 4 };
     let on = false;
-    for (const o of this.players.values())
-      if (o !== rp && o.p.priestess && !o.p.dead && inTrail(o.p.trail, foot)) {
+    for (const o of this.players.values()) {
+      if (o === rp || o.p.dead) continue;
+      if (o.p.priestess && inTrail(o.p.trail, foot)) {
         on = true;
         break;
       }
+      if (o.p.moon && inMoonWell(o.p.moonWells, { x: p.x, y: p.y + 6 })) {
+        on = true;
+        break;
+      }
+    }
     if (!on) {
       p.blessT = 0;
       return;

@@ -12,6 +12,7 @@ import { DEFAULT_THEME, renderFlair, type SkinLook } from "@/game/skinFx";
 import { renderShuriken } from "@/game/shinobiFx";
 import { renderBeam, renderPalmStrike, renderTrail } from "@/game/priestessFx";
 import { renderClaw, renderLeap } from "@/game/wolfFx";
+import { renderMoonBolt, renderMoonWells } from "@/game/moonFx";
 import { drawRoleIcon } from "@/game/roles";
 import { VOW_TIME } from "@/game/player";
 import {
@@ -586,6 +587,10 @@ export class RealmRenderer {
           if (TALL[sim.tileAt(tx, ty)] && (ty + 1) * TILE > foot)
             occluders.add(ty * sim.map.w + tx);
     };
+    // Oy doiralari: yerda kumush davolash halqalari (ittifoqchi ham davolanadi)
+    for (const rp of sim.players.values())
+      if (rp.p.moon && rp.p.moonWells.length && inView(rp.p.x, rp.p.y, camX, camY, 120))
+        renderMoonWells(c, rp.p.moonWells, v.time, lookOf(rp).theme, v.fx.isReduced());
     // Rohiba izlari: yerda yonib turuvchi oltin nuqtalar (hamma ko'radi — ittifoqchi ham davolanadi)
     for (const rp of sim.players.values())
       if (rp.p.priestess && rp.p.trail.length && inView(rp.p.x, rp.p.y, camX, camY, 120))
@@ -613,7 +618,7 @@ export class RealmRenderer {
       all.push({
         y: y + p.size / 2,
         r: () => {
-          if (!p.dead && !(p.dashing && p.mage)) shadow(c, x, y + 12, 12);
+          if (!p.dead && !(p.dashing && (p.mage || p.moon))) shadow(c, x, y + 12, 12);
           c.save();
           c.translate(Math.round(x - p.x), Math.round(y - p.y));
           // Paladin QASAMi: oltin aura (boshqalar ham ko'radi — tank bossni ushlab turibdi)
@@ -726,6 +731,7 @@ export class RealmRenderer {
       const owner = sim.players.get(b.owner);
       const ot = owner ? lookOf(owner).theme : null;
       if (b.wave) renderShockwave(c, b, ot ?? undefined);
+      else if (b.moon) renderMoonBolt(c, b, v.time, ot ?? DEFAULT_THEME.moon);
       else if (b.bullet) {
         // Mergan o'qi: yaltiroq mis o'q, orqasida qisqa iz
         const t = ot ?? HERO_THEME.gunner;

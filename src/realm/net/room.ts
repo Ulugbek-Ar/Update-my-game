@@ -534,7 +534,7 @@ export class RealmRoom {
         r1(p.vy),
         p.size,
         // 4 — Ninja shurikeni (eski klient uni oddiy shar qilib chizadi)
-        p.wave ? 3 : p.bullet ? 2 : p.arrow ? 1 : p.shuriken ? 4 : 0,
+        p.wave ? 3 : p.bullet ? 2 : p.arrow ? 1 : p.shuriken ? 4 : p.moon ? 5 : 0,
       ]);
     const bk = JSON.stringify(bolts);
     if (bk !== b.bolts) {
@@ -687,7 +687,9 @@ export function netPlayer(
               (p.charge >= 0.2 ? PF_CHARGE : 0) |
               (p.spinning ? PF_LEAP : 0) |
               (p.fury ? PF_FURY : 0)
-            : 0);
+            : hero === "moon"
+              ? (p.charge >= 0.2 ? PF_CHARGE : 0) | (p.spinning ? PF_BEAM : 0)
+              : 0);
   const out: NetPlayer = [
     o.id,
     hero,

@@ -793,6 +793,42 @@ const WOLF_HOWL: SuperDef = {
   fx: "howl",
 };
 
+/** TO'LIN OY (Oy kohini): kumush nurlar hamma dushmanga uriladi, egasi va ittifoqchilar davolanadi. */
+const FULL_MOON: SuperDef = {
+  id: "full-moon",
+  hero: "moon",
+  get name() {
+    return t("super.moon.name");
+  },
+  get desc() {
+    return t("super.moon.desc");
+  },
+  color: "#a9c8ff",
+  charge: 20,
+  time: 3.4,
+  params: {},
+  open: true,
+  stages: { prep: 1, strike: 1.5, after: 0.9 },
+  slow: { prep: 0.2, strike: 0.06, after: 0.4 },
+  strike: { mark: 0.16, gap: 0.11, tail: 0.35, min: 0.9 },
+  dmg: { kill: true, boss: 0.08, bossCap: 0.1 },
+  heal: 2,
+  healRadius: 120,
+  allyHeal: { near: 2, far: 1, nearR: 60 },
+  after: { flat: 0.4, dust: 0.5, bossKneel: 0.9 },
+  card: { time: 0.7, short: 0.25, sub: "OY KOHINI SUPERI", scale: 1.5 },
+  sounds: {
+    card: "superCard",
+    prep: "lotusRise",
+    mark: "lotusMark",
+    hit: "lotusRay",
+    bossHit: "lotusBossRay",
+    end: "lotusEnd",
+    strike: "lotusBloom",
+  },
+  fx: "fullmoon",
+};
+
 /** Hamma superlar (yopiqlari ham — sinov va keyingi versiya ishlanmasi uchun) */
 export const SUPERS: Partial<Record<Hero, SuperDef>> = {
   paladin: DIVINE_JUDGMENT,
@@ -804,6 +840,7 @@ export const SUPERS: Partial<Record<Hero, SuperDef>> = {
   shinobi: SHADOW_STORM,
   priestess: GOLDEN_LOTUS,
   wolf: WOLF_HOWL,
+  moon: FULL_MOON,
 };
 
 /** Qahramonning superi; super yo'q yoki hali yopiq bo'lsa — null: hech qayerda ko'rinmaydi. */

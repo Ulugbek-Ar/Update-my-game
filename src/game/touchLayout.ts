@@ -296,6 +296,16 @@ export function touchLabels(hero: Hero): Record<"attack" | "dash", ButtonLabel> 
         },
         dash: { text: tr("tb.step"), aria: tr("tb.stepA"), icon: "dash" },
       };
+    case "moon":
+      return {
+        attack: {
+          text: tr("tb.moon"),
+          sub: tr("tb.moonS"),
+          aria: tr("tb.moonA"),
+          icon: "orb",
+        },
+        dash: { text: tr("tb.shadow"), aria: tr("tb.shadowA"), icon: "teleport" },
+      };
     case "gunner":
       return {
         attack: { text: tr("tb.shoot"), aria: tr("tb.shootA"), icon: "bullet" },

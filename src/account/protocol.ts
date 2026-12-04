@@ -52,6 +52,7 @@ export const HERO_IDS = [
   "shinobi",
   "priestess",
   "wolf",
+  "moon",
 ] as const satisfies readonly Hero[];
 
 /** Kirgan o'yinchining o'z ma'lumoti */

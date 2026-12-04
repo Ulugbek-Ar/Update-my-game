@@ -27,6 +27,7 @@ import { FrenzyScene } from "./frenzyFx";
 import { StormScene } from "./stormFx";
 import { LotusScene } from "./lotusFx";
 import { HowlScene } from "./howlFx";
+import { FullMoonScene } from "./fullMoonFx";
 
 /** Sahna har kadr oladigan muhit: egasi (o'yinchi) joyi, skin ranglari, zarrachalar */
 export interface SceneCtx {
@@ -191,6 +192,7 @@ export const SUPER_SCENES: Record<string, () => SuperScene> = {
   storm: () => new StormScene(),
   lotus: () => new LotusScene(),
   howl: () => new HowlScene(),
+  fullmoon: () => new FullMoonScene(),
 };
 
 /** Super sahnasi (o'z sahnasi yo'q bo'lsa — oddiy) */
