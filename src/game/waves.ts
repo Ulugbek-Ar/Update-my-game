@@ -37,7 +37,7 @@ export const WORLD_KINDS: Record<World, readonly EnemyKind[]> = {
   1: ["blob", "wisp", "rammer", "archer"],
   2: ["iceblob", "frost", "golem", "shield", "wolf"],
   3: ["spider", "shroom", "treant", "owl"],
-  4: ["ninja", "tengu", "kitsune"],
+  4: ["ninja", "tengu", "kitsune", "miko"],
 };
 
 /** 1-dunyo: Olovli zindon. Oxirgi to'lqinda Iblis ham chiqadi. */
@@ -85,9 +85,9 @@ export function waveSpeed3(i: number) {
  */
 export const WAVES4: EnemyKind[][] = [
   ["ninja", "ninja", "kitsune"],
-  ["tengu", "tengu", "ninja", "kitsune"],
+  ["tengu", "tengu", "ninja", "kitsune", "miko"],
   ["kitsune", "kitsune", "ninja", "ninja", "tengu"],
-  ["tengu", "tengu", "ninja", "ninja", "kitsune", "kitsune", "ninja"],
+  ["tengu", "tengu", "ninja", "ninja", "kitsune", "kitsune", "ninja", "miko"],
   ["kitsune", "ninja"],
 ];
 

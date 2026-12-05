@@ -34,7 +34,7 @@ Qiz qahramonlarni kiyim emas, XARAKTER yoqimli qiladi — o'yin bolalar uchun ha
 
 ## Versiyalar
 
-- 3.x da davom etiladi (oxirgisi 3.24.0).
+- 3.x da davom etiladi (oxirgisi 3.25.0).
 - Kanalga APK avtomatik faqat x.y.0 versiyada, y 10 ga karrali bo'lsa (`src/lib/apk.ts`);
   qolganida — Actions'da qo'lda "APK yuborish".
 - Play Market — v5.0; keyin 5.x.y kichik yangilanishlar va oyiga bitta 5.(x+1).0 reliz.

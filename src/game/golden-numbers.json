@@ -1921,7 +1921,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:wisp": {
   "vx": 0,
@@ -2000,7 +2002,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:rammer": {
   "vx": 0,
@@ -2079,7 +2083,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:archer": {
   "vx": 0,
@@ -2158,7 +2164,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:shield": {
   "vx": 0,
@@ -2237,7 +2245,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:frost": {
   "vx": 0,
@@ -2316,7 +2326,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:golem": {
   "vx": 0,
@@ -2395,7 +2407,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:iceblob": {
   "vx": 0,
@@ -2474,7 +2488,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:wolf": {
   "vx": 0,
@@ -2553,7 +2569,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:spider": {
   "vx": 0,
@@ -2632,7 +2650,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:shroom": {
   "vx": 0,
@@ -2711,7 +2731,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:treant": {
   "vx": 0,
@@ -2790,7 +2812,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:owl": {
   "vx": 0,
@@ -2869,7 +2893,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:imp": {
   "vx": 0,
@@ -2948,7 +2974,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:ninja": {
   "vx": 0,
@@ -3027,7 +3055,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:tengu": {
   "vx": 0,
@@ -3106,7 +3136,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "mob:kitsune": {
   "vx": 0,
@@ -3185,7 +3217,9 @@
     0.16,
     false
    ]
-  }
+  },
+  "healWindup": 0,
+  "healShow": 0
  },
  "boss:devil": {
   "size": 28,
@@ -3668,6 +3702,87 @@
    "death": [
     3,
     0.333333,
+    false
+   ]
+  }
+ },
+ "mob:miko": {
+  "vx": 0,
+  "vy": 0,
+  "flash": 0,
+  "hp": 4,
+  "maxHp": 4,
+  "size": 12,
+  "dashX": 0,
+  "dashY": 0,
+  "dashing": false,
+  "removed": false,
+  "spawn": 0,
+  "spawnMax": 1,
+  "speedMul": 1,
+  "slow": 0,
+  "stun": 0,
+  "poison": 0,
+  "poisonTick": 0,
+  "facingLeft": false,
+  "releaseTimer": 0,
+  "shieldAngle": 0,
+  "bashTimer": 0,
+  "bashCd": 0,
+  "blockFlash": 0,
+  "breathWindup": 0,
+  "breathAngle": 0,
+  "breathShow": 0,
+  "stompWindup": 0,
+  "stompShock": 0,
+  "justStomped": false,
+  "heavy": false,
+  "ghost": false,
+  "onWall": false,
+  "trackS": 0,
+  "webWindup": 0,
+  "webShow": 0,
+  "puffWindup": 0,
+  "puffShow": 0,
+  "wantCloud": false,
+  "rootWarn": 0,
+  "rootX": 0,
+  "rootY": 0,
+  "rootShow": 0,
+  "justRooted": false,
+  "alt": 0,
+  "impWindup": 0,
+  "diveN": 0,
+  "foxWindup": 0,
+  "healWindup": 0,
+  "healShow": 0,
+  "gawk": false,
+  "markX": 0,
+  "markY": 0,
+  "anim": {
+   "idle": [
+    2,
+    0.4,
+    true
+   ],
+   "walk": [
+    4,
+    0.14,
+    true
+   ],
+   "attack": [
+    3,
+    0.183333,
+    false
+   ],
+   "hurt": [
+    1,
+    0.2,
+    false
+   ],
+   "death": [
+    3,
+    0.16,
     false
    ]
   }

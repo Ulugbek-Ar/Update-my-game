@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Miko-shifokor",
+    "text": "Sakura bog'ining yangi qo'llab-quvvatlovchi dushmani. Yaqin yarali ittifoqchini oltin nur bilan bog'lab, 0.85 soniyada 2 jon qaytaradi. O'zini va boshqa Mikoni davolamaydi. Avval Mikoni nishonga oling — aks holda jang uzayadi. Joni: 4.",
+    "mob": true,
+    "video": 5,
+    "steps": [
+      {
+        "storage": {
+          "pixel-rpg-tutorial-done": "1",
+          "pixel-rpg-seen-version": "3.25.0",
+          "pixel-rpg-hero": "knight"
+        }
+      },
+      { "start": true },
+      { "eval": "g.startChapter(4);" },
+      { "wave": 1 },
+      { "spawn": { "kind": "miko", "px": 130, "py": 140, "dx": 62, "dy": 0, "speed": 0 } },
+      {
+        "eval": "const E = g.enemies[0].constructor; const a = new E('ninja', 145, 105); a.spawn = 0; a.hp = 1; a.speedMul = 0; g.enemies.push(a); g.enemies[0].aiTimer = 999; setTimeout(() => { g.enemies[0].aiTimer = 0; }, 500); g.player.takeHit = () => false;"
+      }
+    ]
+  },
+  {
+    "title": "Kritik zarba — oltin halqa va chaqnash",
+    "steps": [
+      {
+        "storage": {
+          "pixel-rpg-tutorial-done": "1",
+          "pixel-rpg-seen-version": "3.25.0",
+          "pixel-rpg-hero": "knight"
+        }
+      },
+      { "start": true },
+      { "wave": 2 },
+      { "spawn": { "kind": "rammer", "dx": 19, "dy": 0, "speed": 0 } },
+      { "eval": "g.critRand = () => 0; g.player.damage = 2; g.player.fx = 1; g.player.fy = 0;" },
+      { "keys": ["Space"] },
+      { "wait": 70 }
+    ]
+  },
+  {
+    "title": "Superlar — zarba boshidagi rangli puls",
+    "video": 4,
+    "steps": [
+      {
+        "storage": {
+          "pixel-rpg-tutorial-done": "1",
+          "pixel-rpg-seen-version": "3.25.0",
+          "pixel-rpg-hero": "knight",
+          "pixel-rpg-super-tip-done": "1"
+        }
+      },
+      { "start": true },
+      { "wave": 2 },
+      { "spawn": { "kind": "blob", "count": 3, "dx": 58, "dy": 4, "speed": 0.3 } },
+      { "eval": "g.superMeter.add(999); g.superCardShort = true; setTimeout(() => g.useSuper(), 1200);" }
+    ]
+  }
+]

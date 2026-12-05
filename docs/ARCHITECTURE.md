@@ -66,7 +66,7 @@ joylarning hammasiga yangi narsani qo'sh.
 
 ### Mob
 
-1. `src/game/enemy.ts` — `EnemyKind`, `ENEMY_HP`, `ENEMY_SPRITE`, konstantalar va xatti-harakat (namuna: `kitsune`).
+1. `src/game/enemy.ts` — `EnemyKind`, `ENEMY_HP`, `ENEMY_SPRITE`, konstantalar va xatti-harakat (namuna: `kitsune`; qo'llab-quvvatlovchi mob: `miko`, `Enemy.update(..., allies)`).
 2. Sprayt: `sprites.ts` (Sakura moblari — `sakuraSprites.ts`); ogohlantirish rangi `danger.ts` ga.
 3. `waves.ts` — `WORLD_KINDS` va `WAVES*`; `golden-numbers.json` yangilanadi (faqat yangi mob qo'shilsa).
 4. i18n nomi, `shop.ts`/`src/lib/coach.functions.ts` agar mob ro'yxati bo'lsa. Skrinshot: `"mob": true` sahna.

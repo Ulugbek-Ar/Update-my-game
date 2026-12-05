@@ -36,6 +36,15 @@ interface Impact {
 }
 export const IMPACT_LIFE = 0.32;
 
+interface Ring {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  life: number;
+  max: number;
+}
+
 /** Zarar raqami: dushman ustidan sakrab chiqib so'nadi (faqat ko'rinish) */
 interface DamageNum {
   x: number;
@@ -84,6 +93,11 @@ export class Effects {
   wind = 0;
   snow: Flake[] = [];
   impacts: Impact[] = [];
+  rings: Ring[] = [];
+  private flashLife = 0;
+  private flashMax = 0;
+  private flashStrength = 0;
+  private flashColor = "#ffffff";
   /** "Effektlarni kamaytirish" (null — sozlamalardan o'qiladi) */
   reduced: boolean | null = null;
   private trailN = 0;
@@ -279,6 +293,42 @@ export class Effects {
     }
   }
 
+  /** Kritik zarba: kengayuvchi halqa, juda qisqa chaqnash va aniq silkinish. */
+  critical(x: number, y: number) {
+    if (this.isReduced()) return;
+    this.rings.push({ x, y, r: 5, color: "#ffe14d", life: 0.24, max: 0.24 });
+    this.flash("#ffe14d", 0.1, 0.08);
+    this.addShake(0.12);
+  }
+
+  /** Har bir superning zarba bosqichi boshlanishida umumiy kuch hissi. */
+  superPulse(color: string, x: number, y: number) {
+    if (this.isReduced()) return;
+    this.rings.push({ x, y, r: 12, color, life: 0.4, max: 0.4 });
+    this.flash(color, 0.16, 0.12);
+    this.addShake(0.22);
+  }
+
+  private flash(color: string, strength: number, time: number) {
+    this.flashColor = color;
+    this.flashStrength = strength;
+    this.flashLife = this.flashMax = time;
+  }
+
+  get overlayAlpha() {
+    return this.flashMax > 0 ? (this.flashLife / this.flashMax) * this.flashStrength : 0;
+  }
+
+  /** Chaqnash faqat ko'rinish: HUD va zarar raqamlaridan oldin chiziladi. */
+  renderOverlay(c: CanvasRenderingContext2D) {
+    if (this.overlayAlpha <= 0) return;
+    c.save();
+    c.globalAlpha = this.overlayAlpha;
+    c.fillStyle = this.flashColor;
+    c.fillRect(0, 0, W, H);
+    c.restore();
+  }
+
   /** Afsonaviy skin zarbasi: kichik shakl (kamaytirilganda — chizilmaydi, miltillash yo'q). */
   impact(x: number, y: number, kind: ImpactKind, a: string, b: string) {
     if (this.isReduced()) return;
@@ -320,6 +370,9 @@ export class Effects {
     this.particles = this.particles.filter((p) => p.life > 0);
     for (const m of this.impacts) m.life -= dt;
     if (this.impacts.length) this.impacts = this.impacts.filter((m) => m.life > 0);
+    for (const r of this.rings) r.life -= dt;
+    if (this.rings.length) this.rings = this.rings.filter((r) => r.life > 0);
+    if (this.flashLife > 0) this.flashLife = Math.max(0, this.flashLife - dt);
     for (const t of this.texts) {
       t.y -= 18 * dt;
       t.life -= dt;
@@ -420,6 +473,17 @@ export class Effects {
       }
     }
     c.globalAlpha = 1;
+    for (const r of this.rings) {
+      const k = r.life / r.max;
+      c.save();
+      c.globalAlpha = k * 0.85;
+      c.strokeStyle = r.color;
+      c.lineWidth = k > 0.5 ? 2 : 1;
+      c.beginPath();
+      c.arc(r.x, r.y, r.r + (1 - k) * 18, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
     if (this.impacts.length) this.renderImpacts(c);
   }
 

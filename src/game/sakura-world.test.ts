@@ -57,7 +57,7 @@ import { spriteGrid, spritePixels, spriteSize } from "./sprites";
 import type { AnimState } from "./animation";
 
 const DT = 1 / 60;
-const SAKURA: readonly EnemyKind[] = ["ninja", "tengu", "kitsune"];
+const SAKURA: readonly EnemyKind[] = ["ninja", "tengu", "kitsune", "miko"];
 
 type GI = {
   startWave(i: number): void;

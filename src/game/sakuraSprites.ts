@@ -8,7 +8,7 @@ import type { Pixels } from "./sprites";
 
 type Point = readonly [number, number];
 type Live = Exclude<AnimState, "death">;
-export type SakuraKind = "ninja" | "tengu" | "kitsune" | "oni";
+export type SakuraKind = "ninja" | "tengu" | "kitsune" | "miko" | "oni";
 
 /** Oni kadr to'ri (piksel) */
 export const ONI_GRID = 40;
@@ -692,6 +692,92 @@ function oniFallen(p: Pixels, frame: number, cracked: boolean) {
   p.rect(5, 34, y + 5, 1, 1);
 }
 
+/** Miko-shifokor: oq kimono, qizil hakama, qog'ozli gohei tayoq va oltin shifo nuri. */
+function miko(p: Pixels, state: Live, frame: number) {
+  const b = state === "idle" ? frame % 2 : state === "walk" ? [0, -1, 0, 1][frame % 4]! : state === "hurt" ? 2 : 0;
+  const step = state === "walk" ? [-1, 1, 1, -1][frame % 4]! : 0;
+  const cast = state === "attack" ? frame : 0;
+  // hakama va etiklar
+  p.rect(1, 11 + step, 28, 4, 2);
+  p.rect(1, 18 - step, 28, 4, 2);
+  p.polygon(4, [
+    [11, 18 + b],
+    [22, 18 + b],
+    [25, 28 + b],
+    [8, 28 + b],
+  ]);
+  p.rect(3, 15, 19 + b, 2, 9);
+  p.rect(4, 10, 24 + b, 13, 3);
+  // oq kimono va keng yenglar
+  p.polygon(3, [
+    [12, 12 + b],
+    [21, 12 + b],
+    [23, 21 + b],
+    [10, 21 + b],
+  ]);
+  p.line(4, [15, 13 + b], [18, 19 + b], 1);
+  const handY = state === "attack" && cast === 0 ? 15 : cast === 1 ? 9 : cast === 2 ? 14 : 17;
+  p.polygon(3, [
+    [12, 13 + b],
+    [7, 16 + b],
+    [4, handY + b],
+    [8, handY + 2 + b],
+    [14, 17 + b],
+  ]);
+  p.polygon(3, [
+    [21, 13 + b],
+    [26, 15 + b],
+    [28, handY + b],
+    [24, handY + 2 + b],
+    [20, 17 + b],
+  ]);
+  // bosh, uzun to'q soch va qizil gulchambar
+  p.ellipse(2, 16, 8 + b, 7, 6);
+  p.rect(3, 12, 7 + b, 9, 7);
+  p.rect(3, 10, 4 + b, 2, 2);
+  p.rect(2, 10, 6 + b, 13, 2);
+  p.rect(2, 12, 11 + b, 2, 7);
+  p.rect(1, 13, 9 + b, 1, 1);
+  p.rect(1, 19, 9 + b, 1, 1);
+  p.rect(4, 20, 3 + b, 4, 2);
+  p.rect(4, 22, 1 + b, 3, 4);
+  // gohei: tayyorgarlikda ko'tariladi, qog'oz lentalari ikki tomonga
+  const gx = cast === 1 ? 28 : 27,
+    gy = cast === 1 ? 2 : cast === 2 ? 9 : 6;
+  p.line(5, [25, handY + b], [gx, gy + b], 1);
+  p.rect(3, gx - 3, gy + b, 4, 1);
+  p.rect(3, gx - 3, gy + 1 + b, 1, 3);
+  p.rect(3, gx + 1, gy + b, 3, 1);
+  p.rect(3, gx + 3, gy + 1 + b, 1, 3);
+  if (state === "attack") {
+    const r = cast === 0 ? 1 : cast === 1 ? 3 : 2;
+    p.ellipse(5, 7, handY - 3 + b, r, r);
+    if (cast === 1) {
+      p.rect(3, 6, handY - 4 + b, 2, 2);
+      p.rect(5, 7, handY - 9 + b, 1, 2);
+    }
+  }
+}
+
+function mikoFallen(p: Pixels, frame: number) {
+  if (frame === 0) {
+    miko(p, "hurt", 0);
+    p.rect(5, 15, 1, 1, 3);
+    return;
+  }
+  const y = frame === 1 ? 23 : 27;
+  p.ellipse(4, 16, y, 12, 4);
+  p.ellipse(3, 8, y - 2, 5, 4);
+  p.rect(2, 5, y - 4, 8, 3);
+  p.rect(1, 6, y - 2, 1, 1);
+  p.line(5, [20, y], [29, y - 4], 1);
+  p.rect(3, 26, y - 5, 4, 1);
+  if (frame === 2) {
+    p.rect(5, 15, y - 8, 1, 3);
+    p.rect(3, 16, y - 10, 1, 1);
+  }
+}
+
 /**
  * Sakura bog'i personajining bitta kadri (konturgacha). back — faqat Oni uchun: yorilgan niqob
  * (2-faza); moblarda e'tiborga olinmaydi.
@@ -713,6 +799,9 @@ export function drawSakura(
   } else if (kind === "kitsune") {
     if (state === "death") kitsuneFallen(p, f);
     else kitsune(p, foxFrames[state][frame] ?? foxFrames[state][0]!);
+  } else if (kind === "miko") {
+    if (state === "death") mikoFallen(p, f);
+    else miko(p, state, frame);
   } else if (state === "death") oniFallen(p, f, back);
   else oni(p, oniFrames[state][frame] ?? oniFrames[state][0]!, back);
 }

@@ -912,7 +912,7 @@ export const uz = {
   "map.w3.desc": "O'rmon moblari va O'rmon Shohi",
   "map.w3.lock": "Avval 2-dunyoni yuting",
   "map.w4.name": "SAKURA BOG'I",
-  "map.w4.desc": "Ninja, Tengu, Kitsune va Oni",
+  "map.w4.desc": "Ninja, Tengu, Kitsune, Miko va Oni",
   "map.w4.lock": "Samuray qizni oching",
   "map.soon": "TEZ KUNDA",
   "map.locked": "QULFLANGAN",
@@ -956,6 +956,7 @@ export const uz = {
   "coach.e.ninja": "Ninja-soya",
   "coach.e.tengu": "Tengu-qush",
   "coach.e.kitsune": "Kitsune-olov",
+  "coach.e.miko": "Miko-shifokor",
   "coach.e.oni": "Oni (Boss)",
   "gift.note":
     "Har kuni kiring — sovg'a kattalashadi, 7-kuni katta sovg'a. Bir kun o'tkazib yuborilsa — yana 1-kundan.",

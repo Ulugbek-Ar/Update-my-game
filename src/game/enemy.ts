@@ -23,7 +23,8 @@ export type EnemyKind =
   | "imp"
   | "ninja"
   | "tengu"
-  | "kitsune";
+  | "kitsune"
+  | "miko";
 
 const SPAWN_TIME = 1;
 export const ARCHER_RELOAD = 1.5;
@@ -166,8 +167,17 @@ export const KITSUNE_FAR = 125;
 const KITSUNE_SPEED = 44;
 /** Otgandan keyin "og'iz ochiq" kadri shuncha ko'rinadi */
 const KITSUNE_RELEASE = 0.25;
+/** Miko-shifokor: yarali ittifoqchini ko'rsatib, 0.85 s da 2 jon qaytaradi. */
+export const MIKO_CD = 4.5;
+export const MIKO_WINDUP = 0.85;
+export const MIKO_RANGE = 110;
+export const MIKO_HEAL = 2;
+export const MIKO_NEAR = 65;
+export const MIKO_FAR = 110;
+const MIKO_SPEED = 36;
+
 /** Game ovoz va uchqun beradigan voqea (bir kadr) */
-export type EnemyCue = "vanish" | "appear" | "slash" | "dive" | "foxfire";
+export type EnemyCue = "vanish" | "appear" | "slash" | "dive" | "foxfire" | "healCharge" | "heal";
 
 /** O'rgimchak yuradigan devor bo'yi to'rtburchagi */
 function track() {
@@ -234,6 +244,7 @@ export const ENEMY_HP: Record<EnemyKind, number> = {
   ninja: 3,
   tengu: 3,
   kitsune: 3,
+  miko: 4,
 };
 
 /** Dushman turi -> sprite turi */
@@ -256,6 +267,7 @@ export const ENEMY_SPRITE: Record<EnemyKind, SpriteKind> = {
   ninja: "ninja",
   tengu: "tengu",
   kitsune: "kitsune",
+  miko: "miko",
 };
 const SPRITE = ENEMY_SPRITE;
 
@@ -282,6 +294,7 @@ export interface Arrow {
  * ninja  – ninja-soya: tutunga aylanib o'yinchi orqasida paydo bo'ladi, ogohlantirib kesadi
  * tengu  – tengu-qush: tepada aylanadi, soyasi tushgan joyga ikki marta sho'ng'iydi
  * kitsune – kitsune-olov: uzoqdan yelpig'ich qilib uchta ko'k olov shari otadi
+ * miko   – Miko-shifokor: o'zini emas, yaqindagi yarali boshqalarni davolaydi
  */
 export class Enemy implements Body {
   vx = 0;
@@ -364,6 +377,10 @@ export class Enemy implements Body {
   diveN = 0;
   /** Kitsune: olov yig'ish (0 — tayyorlanmayapti) */
   foxWindup = 0;
+  /** Miko: davolash tayyorgarligi, nishon va zarbaadan keyingi nur ko'rinishi */
+  healWindup = 0;
+  healShow = 0;
+  healTarget: Enemy | null = null;
   /** Shu kadrdagi voqea — Game ovoz va uchqun beradi, so'ng tozalaydi */
   cue: EnemyCue | null = null;
   /** Tepaga qarab qolgan (super nuri tushishidan oldingi "HI?" hazili) — faqat ko'rinish */
@@ -394,7 +411,7 @@ export class Enemy implements Body {
             ? 13
             : kind === "rammer" || kind === "archer" || kind === "shield" || kind === "ninja"
               ? 14
-              : kind === "shroom" || kind === "kitsune"
+              : kind === "shroom" || kind === "kitsune" || kind === "miko"
                 ? 12
                 : 11;
     if (kind === "archer") this.aiTimer = ARCHER_RELOAD;
@@ -432,6 +449,7 @@ export class Enemy implements Body {
       this.aiTimer = TENGU_SOAR * 0.6 + Math.random();
     }
     if (kind === "kitsune") this.aiTimer = 1.2 + Math.random() * 1.2;
+    if (kind === "miko") this.aiTimer = 0.8 + Math.random() * 0.8;
   }
 
   get dead() {
@@ -464,7 +482,7 @@ export class Enemy implements Body {
     return Math.abs(angleDiff(a, this.shieldAngle)) <= SHIELD_ARC;
   }
 
-  update(dt: number, p: Target) {
+  update(dt: number, p: Target, allies: readonly Enemy[] = []) {
     if (this.blockFlash > 0) this.blockFlash -= dt;
     if (this.spawn > 0) {
       // paydo bo'layotganda qalqon darhol o'yinchiga qaraydi
@@ -515,6 +533,7 @@ export class Enemy implements Body {
     else if (this.kind === "ninja") this.updateNinja(dt, p, dx, dy, d, m);
     else if (this.kind === "tengu") this.updateTengu(dt, p, m);
     else if (this.kind === "kitsune") this.updateKitsune(dt, dx, dy, d, m);
+    else if (this.kind === "miko") this.updateMiko(dt, dx, dy, d, m, allies);
     else if (this.kind === "frost") this.updateFrost(dt, p, dx, dy, d, m);
     else if (this.kind === "golem") this.updateGolem(dt, p, dx, dy, d, m);
     else if (this.kind === "wolf") this.updateWolf(dt, dx, dy, d, m);
@@ -1065,12 +1084,107 @@ export class Enemy implements Body {
     this.anim.set("walk");
   }
 
+  /** Miko o'ziga yoki boshqa Mikoga shifo bermaydi; eng yarali yaqin ittifoqchini tanlaydi. */
+  private updateMiko(
+    dt: number,
+    dx: number,
+    dy: number,
+    d: number,
+    m: number,
+    allies: readonly Enemy[],
+  ) {
+    if (this.healShow > 0) {
+      this.healShow -= dt;
+      this.showAttackFrame(2);
+      return;
+    }
+    const target = this.healTarget;
+    if (this.healWindup > 0 && target) {
+      this.healWindup -= dt;
+      if (
+        target.dead ||
+        target.hp >= target.maxHp ||
+        Math.hypot(target.x - this.x, target.y - this.y) > MIKO_RANGE * 1.25
+      ) {
+        this.healTarget = null;
+        this.healWindup = 0;
+        this.aiTimer = 0.6;
+        this.anim.set("idle");
+        return;
+      }
+      this.showAttackFrame(this.healWindup > MIKO_WINDUP / 2 ? 0 : 1);
+      if (this.healWindup <= 0) {
+        target.hp = Math.min(target.maxHp, target.hp + MIKO_HEAL);
+        this.healShow = 0.35;
+        this.aiTimer = MIKO_CD;
+        this.cue = "heal";
+        this.showAttackFrame(2);
+      }
+      return;
+    }
+    this.aiTimer -= dt;
+    if (this.aiTimer <= 0) {
+      const wounded = allies
+        .filter(
+          (a) =>
+            a !== this &&
+            a.kind !== "miko" &&
+            !a.dead &&
+            a.spawn <= 0 &&
+            a.hp < a.maxHp &&
+            Math.hypot(a.x - this.x, a.y - this.y) <= MIKO_RANGE,
+        )
+        .sort(
+          (a, b) =>
+            a.hp / a.maxHp - b.hp / b.maxHp ||
+            Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y),
+        )[0];
+      if (wounded) {
+        this.healTarget = wounded;
+        this.healWindup = MIKO_WINDUP;
+        this.cue = "healCharge";
+        this.showAttackFrame(0);
+        return;
+      }
+      this.aiTimer = 0.5;
+    }
+    // Hujumi yo'q: yaqinlashsa chetga chiqadi, uzoqda yaralilar atrofida aylanadi.
+    const away = d < MIKO_NEAR ? -1 : d > MIKO_FAR ? 1 : 0;
+    const sx = away ? (dx / d) * away : (-dy / d) * this.orbit * 0.55;
+    const sy = away ? (dy / d) * away : (dx / d) * this.orbit * 0.55;
+    const nx = this.x + sx * MIKO_SPEED * m * dt,
+      ny = this.y + sy * MIKO_SPEED * m * dt;
+    this.x = nx;
+    this.y = ny;
+    clampToRoom(this);
+    if (this.x !== nx || this.y !== ny) this.orbit *= -1;
+    this.anim.set("walk");
+  }
+
   /**
    * Poldagi ogohlantirishlar (boshqa jonzotlardan oldin chiziladi): ildiz yorig'i, boyo'g'li va
    * Tengu soyasi, Ninja zarbasi doirasi.
    */
   renderFloor(ctx: CanvasRenderingContext2D) {
     if (this.dead) return;
+    if (this.kind === "miko" && this.healTarget && (this.healWindup > 0 || this.healShow > 0)) {
+      const t = this.healTarget;
+      const charging = this.healWindup > 0;
+      const k = charging ? 1 - this.healWindup / MIKO_WINDUP : this.healShow / 0.35;
+      ctx.save();
+      ctx.strokeStyle = withAlpha("#f2c24a", charging ? 0.35 + k * 0.55 : k * 0.8);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y - 5);
+      ctx.lineTo(t.x, t.y - 5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.ellipse(t.x, t.y + 5, 10 + k * 4, 5 + k * 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     if (this.kind === "tengu" && (this.tenguPhase === "mark" || this.tenguPhase === "dive")) {
       // sho'ng'ish nuqtasida qorayib boruvchi soya va qizil halqa
       const total = this.diveN ? TENGU_MARK2 : TENGU_MARK;

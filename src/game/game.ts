@@ -7,6 +7,7 @@ import {
   Enemy,
   GOLEM_SPLIT,
   ICEBLOB_CHILL,
+  MIKO_HEAL,
   OWL_ALT,
   TENGU_ALT,
   type EnemyKind,
@@ -427,6 +428,7 @@ const KILL_POINTS: Record<EnemyKind, number> = {
   ninja: 25,
   tengu: 25,
   kitsune: 25,
+  miko: 30,
 };
 const KILL_COLOR: Record<EnemyKind, string> = {
   blob: "#5bc85b",
@@ -446,6 +448,7 @@ const KILL_COLOR: Record<EnemyKind, string> = {
   ninja: "#4d4a80",
   tengu: "#e4e0ea",
   kitsune: "#5ab8ff",
+  miko: "#f2c24a",
 };
 
 /** pixelfx o'lim effekti: kichik moblar — poof, kattalar — parchalanish, ruhlilar — ruh ko'tariladi */
@@ -467,6 +470,7 @@ const DEATH_STYLE: Record<EnemyKind, DeathStyle> = {
   ninja: "shatter",
   tengu: "poof",
   kitsune: "soul",
+  miko: "soul",
 };
 
 /** Xona bezagi: to'lqinlar oralig'ida pol rangi va bezaklari o'zgaradi. */
@@ -2198,6 +2202,7 @@ export class Game {
       this.fx.text(fitX(t.x), t.y - t.size / 2 - 30, tr("g.crit"), CRIT_COLOR);
       this.fx.burst(t.x, t.y, CRIT_COLOR, 14, 100, 2);
       this.fx.burst(t.x, t.y, "#ffffff", 6, 70, 1);
+      this.fx.critical(t.x, t.y);
     }
     this.damageTarget(t, dmg * mul, knock, crit);
   }
@@ -2731,7 +2736,7 @@ export class Game {
     // tutunda yashiringan Merganni dushmanlar ko'rmaydi: oxirgi ko'rgan joyini nishonga oladi
     const target = this.aiTarget();
     for (const e of this.enemies) {
-      e.update(dt, target);
+      e.update(dt, target, this.enemies);
       if (e.justStomped) {
         e.justStomped = false;
         sfx.stomp();
@@ -2768,6 +2773,14 @@ export class Game {
           sfx.swoop();
           this.fx.addShake(0.05);
           this.fx.burst(e.x, e.y + 5, KILL_COLOR.tengu, 8, 60, 1);
+        } else if (cue === "healCharge") sfx.lotusMark();
+        else if (cue === "heal") {
+          const h = e.healTarget;
+          if (h) {
+            sfx.mendChime();
+            this.fx.burst(h.x, h.y - 4, KILL_COLOR.miko, 14, 60, 1);
+            this.fx.text(h.x, h.y - 22, `+${MIKO_HEAL}`, KILL_COLOR.miko);
+          }
         } else sfx.foxCharge();
       }
       if (e.webs.length) {
@@ -3766,6 +3779,7 @@ export class Game {
       else if (def.frenzy) this.startFrenzy(cast);
       else if (!def.impact) this.planStrikeWave(0);
       if (def.sounds.strike) sfx[def.sounds.strike](cast.strikeTime);
+      this.fx.superPulse(def.color, p.x, p.y);
     }
     if (s === "after" && def.center) {
       // MING KESIM: Samuray xona markazida paydo bo'ladi
@@ -5623,6 +5637,7 @@ export class Game {
     // Sakura bog'i: doimiy tushayotgan gulbarglar (effektlar kamaytirilganda — kamroq)
     if (this.chapter === 4) renderPetals(c, this.time, this.petalCount());
     this.fx.renderSnow(c);
+    this.fx.renderOverlay(c);
     this.fx.renderTexts((s, x, y, color, a) => {
       c.globalAlpha = a;
       this.text(s, x, y, 6, color);

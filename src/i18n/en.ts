@@ -914,7 +914,7 @@ export const en: Record<Key, string> = {
   "map.w3.desc": "Forest monsters and the Forest King",
   "map.w3.lock": "Beat world 2 first",
   "map.w4.name": "SAKURA GARDEN",
-  "map.w4.desc": "Ninja, tengu, kitsune and Oni",
+  "map.w4.desc": "Ninja, tengu, kitsune, miko and Oni",
   "map.w4.lock": "Unlock the samurai girl",
   "map.soon": "COMING SOON",
   "map.locked": "LOCKED",
@@ -958,6 +958,7 @@ export const en: Record<Key, string> = {
   "coach.e.ninja": "Shadow ninja",
   "coach.e.tengu": "Tengu bird",
   "coach.e.kitsune": "Fire kitsune",
+  "coach.e.miko": "Miko healer",
   "coach.e.oni": "Oni (Boss)",
   "gift.note":
     "Log in every day — the gift grows, with a big gift on day 7. Miss a day and it starts over from day 1.",

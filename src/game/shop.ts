@@ -28,6 +28,7 @@ export const KILL_GOLD: Record<EnemyKind, number> = {
   ninja: 3,
   tengu: 3,
   kitsune: 3,
+  miko: 4,
 };
 export const BOSS_GOLD = 25;
 

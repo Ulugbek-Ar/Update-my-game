@@ -51,6 +51,7 @@ export type SpriteKind =
   | "ninja"
   | "tengu"
   | "kitsune"
+  | "miko"
   | "oni";
 type Point = readonly [number, number];
 type Pose = {
@@ -334,6 +335,8 @@ export const PALETTES: Record<SpriteKind, readonly string[]> = {
   tengu: ["#0c0808", "#2e2838", "#e4e0ea", "#c8362e", "#f2c24a"],
   // Kitsune-olov: siyoh, soya junlari, oq jun, qizil belgilar, ko'k olov va ko'z
   kitsune: ["#0c0a10", "#8a8698", "#f0ecf6", "#e0562a", "#5ab8ff"],
+  // Miko-shifokor: siyoh, to'q soch, oq libos/teri, qizil hakama, oltin shifo nuri
+  miko: ["#0c0a10", "#2a2038", "#f0ecf6", "#d04858", "#f2c24a"],
   // Oni: siyoh, to'q qizil soya, qizil teri, temir (gurzi, yol, kamar), suyak (shox, tish, ko'z)
   oni: ["#100608", "#6a1418", "#d03a30", "#3c3a4a", "#f2e4c4"],
 };
@@ -5318,7 +5321,7 @@ export function spritePixels(
     return p.outlined();
   }
   if (kind === "ashking") return kingPixels(state, frame);
-  if (kind === "ninja" || kind === "tengu" || kind === "kitsune" || kind === "oni") {
+  if (kind === "ninja" || kind === "tengu" || kind === "miko" || kind === "kitsune" || kind === "oni") {
     const p = new Pixels(kind === "oni" ? ONI_GRID : 32);
     drawSakura(p, kind, state, frame, back);
     return p.outlined();
