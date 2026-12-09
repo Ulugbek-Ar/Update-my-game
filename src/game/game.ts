@@ -314,7 +314,6 @@ export const COLD_BLOOD_CRIT = 0.25;
 export const DODGE_ACH = 10;
 /** 1-dunyo yutilgan: xaritada 2-dunyo ochiladi */
 export { WORLD1_WON_KEY } from "./progress";
-
 const NECRO_PORTRAIT_VARIANTS = ["necro1", "necro2", "necro3"];
 export type Hint = "attack" | "spin" | "dash" | "iai" | "dodge" | "parry";
 const HINTS: Hint[] = ["attack", "spin", "dash"];
