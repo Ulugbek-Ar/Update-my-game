@@ -1,7 +1,7 @@
 /** O'yin versiyasi — bitta manba. Versiyani faqat shu yerda o'zgartiring. */
 /** Shu versiyaning "Yangiliklar" oynasi ko'rsatilganmi (localStorage) */
 export const SEEN_VERSION_KEY = "pixel-rpg-seen-version";
-export const GAME_VERSION = "3.26.1";
+export const GAME_VERSION = "3.27.0";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,12 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.27.0",
+    date: "2026-12-09",
+    notes:
+      "Yangi qahramon — Nekromant. Kapalyonli, yashil olovli, bosh suyakli. Zaharli yashil sehr otadi va ruh chaqiradi. Asosiy tizimga qo'shildi (to'liq integratsiya davom etmoqda).",
+  },
   {
     version: "3.26.1",
     date: "2026-12-09",
