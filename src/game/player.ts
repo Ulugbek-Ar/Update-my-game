@@ -962,6 +962,9 @@ export class Player implements Body {
   get moon() {
     return this.hero === "moon";
   }
+  get necro() {
+    return this.hero === "necro";
+  }
 
   /** Bo'ri-qiz g'azabda (hujum tezroq, ko'zlar qizil) */
   get fury() {
