@@ -1,3 +1,4 @@
+export const NECRO_PORTRAIT_VARIANTS = ["necro1", "necro2", "necro3"];
 import { t as tr, tk as trk } from "@/i18n";
 import { ROOM, applyHit, clampToRoom, overlap, px, separate, type Body } from "./animation";
 import { Input } from "./input";
@@ -224,6 +225,7 @@ import {
   PRIESTESS_PORTRAIT_VARIANTS,
   WOLF_PORTRAIT_VARIANTS,
   MOON_PORTRAIT_VARIANTS,
+  NECRO_PORTRAIT_VARIANTS,
   prewarmPortraits,
   superPortrait,
 } from "./portrait";
@@ -3259,6 +3261,8 @@ export class Game {
                             ? "winWolf"
                             : this.hero === "moon"
                               ? "winMoon"
+                              : this.hero === "necro"
+                                ? "winNecro"
                               : "winKnight",
             );
             // dunyo yutildi: xaritada keyingi dunyo ochiladi (kunlik sinov ham hisob)
@@ -6519,6 +6523,10 @@ export class Game {
                           ? MOON_PORTRAIT_VARIANTS[
                               Math.min(2, Math.floor((cast.t / Math.max(0.01, cast.cardTime)) * 3.4))
                             ]
+                          : this.hero === "necro"
+                            ? NECRO_PORTRAIT_VARIANTS[
+                                Math.min(2, Math.floor((cast.t / Math.max(0.01, cast.cardTime)) * 3.4))
+                              ]
                           : "",
         ),
         text,
