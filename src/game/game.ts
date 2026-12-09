@@ -1,4 +1,3 @@
-export const NECRO_PORTRAIT_VARIANTS = ["necro1", "necro2", "necro3"];
 import { t as tr, tk as trk } from "@/i18n";
 import { ROOM, applyHit, clampToRoom, overlap, px, separate, type Body } from "./animation";
 import { Input } from "./input";
@@ -225,7 +224,6 @@ import {
   PRIESTESS_PORTRAIT_VARIANTS,
   WOLF_PORTRAIT_VARIANTS,
   MOON_PORTRAIT_VARIANTS,
-  NECRO_PORTRAIT_VARIANTS,
   prewarmPortraits,
   superPortrait,
 } from "./portrait";
@@ -254,6 +252,7 @@ import {
   rollCrit,
 } from "./crit";
 import {
+const NECRO_PORTRAIT_VARIANTS = ["necro1", "necro2", "necro3"];
   ARTIFACT_CHEST,
   BIG_TRAP_DMG,
   CHAIN_RADIUS,
