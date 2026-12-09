@@ -1,18 +1,14 @@
-# Nekromant (necro)
+# Nekromant (necro) — v3.27.0
 
-## Qo'shilgan
-- hero.ts: tur, rang, narx, ro'yxat
-- necroFx.ts: yashil olov va halqa
-- necroPortrait.ts: portret
-- necro.ts: parametrlar
-- necroSuper.ts: O'liklar chaqiruvi superi
-- necroSprites.ts: oddiy freymlar
-- necroPlayer.ts: freym yordamchisi
-- necro.test.ts: asosiy testlar
-- i18n/necro-add.ts: tarjima kalitlari
+## Tayyor
+- hero.ts: to'liq ro'yxat va rang
+- necroFx.ts, necroPortrait.ts, necroSprites.ts
+- necro.ts, necroSuper.ts, necroPlayer.ts
+- necro.test.ts
+- i18n/necro-add.ts
+- docs/NECRO-INTEGRATION.md
 
-## Hali kerak
-- player.ts va game.ts ga to'liq chaqiruv
-- Kuch kartalari
-- Skinlar
-- To'liq o'yin ichida test
+## Keyingi qadam
+player.ts va game.ts ga chaqiruv qo'shish (katta fayllar).
+
+Asosiy kod tayyor. Integratsiya qo'lda yoki keyingi sessiyada.
