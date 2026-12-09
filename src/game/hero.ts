@@ -10,7 +10,8 @@ export type Hero =
   | "shinobi"
   | "priestess"
   | "wolf"
-  | "moon";
+  | "moon"
+  | "necro";
 
 export const HERO_KEY = "pixel-rpg-hero";
 
@@ -52,7 +53,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#a6f08e",
     empty: "#1f3a1c",
   },
-  // Mergan: mis va porox kulrangi
   gunner: {
     accent: "#d9a441",
     accentDark: "#8a5a2a",
@@ -61,8 +61,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#d9a441",
     empty: "#2e2820",
   },
-  // Paladin: oltin va oq "muqaddas nur" (oq yadro, oltin chekka). Tanga/ochko sarig'idan (#ffcc33)
-  // ajralib turadi: to'qroq, iliq oltin va deyarli oq porlash
   paladin: {
     accent: "#f2c14e",
     accentDark: "#a87a12",
@@ -71,8 +69,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#f2c14e",
     empty: "#3a300e",
   },
-  // Samuray qiz: sakura pushti (gulbarg), to'q pushti chekka va oqish-pushti porlash. Xavf zonalarining
-  // qizilidan (danger.ts) uzoq: pushti-oq oilada, to'yingan qizil emas
   samurai: {
     accent: "#ff8fb8",
     accentDark: "#b8456e",
@@ -81,9 +77,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#ffe3ee",
     empty: "#3a1a28",
   },
-  // Ninja (id "shinobi" — "ninja" Sakura bog'idagi Ninja-soya mobining sprayti): qora kiyim va qizil
-  // sharf. Effektlarda qizil marjon tusida (xavf zonalarining qizilidan uzoq), porlashi — po'lat-oq,
-  // izi — kul tutun
   shinobi: {
     accent: "#ff6f91",
     accentDark: "#7a1420",
@@ -92,8 +85,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#ff8a94",
     empty: "#2a1418",
   },
-  // Rohiba (id "priestess"): oq-oltin ruhoniy libos va nur halqasi. Paladinning to'q oltinidan farqli —
-  // och, iliq oltin (shafaq) va deyarli oq porlash; izi — oltin nur
   priestess: {
     accent: "#ffd77a",
     accentDark: "#b0781e",
@@ -102,8 +93,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#ffe9a8",
     empty: "#3a2e14",
   },
-  // Bo'ri-qiz Varvar (id "wolf"): oy nuridagi ruhiy bo'rilar — sovuq ko'kish-kumush; g'azabda ko'zlari
-  // qizil porlaydi (o'sha rang — sprayt va effektlarda alohida)
   wolf: {
     accent: "#7fb0ff",
     accentDark: "#2a4a8a",
@@ -112,7 +101,6 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#b8d4ff",
     empty: "#16203a",
   },
-  // Oy kohini: to'q tun, kumush soch va sovuq oq-ko'k oy nuri
   moon: {
     accent: "#a9c8ff",
     accentDark: "#34477c",
@@ -121,18 +109,22 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     uiText: "#d9e8ff",
     empty: "#141e38",
   },
+  // Nekromant: qorong'i binafsha va zaharli yashil sehr
+  necro: {
+    accent: "#39ff88",
+    accentDark: "#0a4d2e",
+    glow: "#a0ffc8",
+    trail: "rgba(57,255,136,0.75)",
+    uiText: "#7dffb0",
+    empty: "#0d1f18",
+  },
 };
 
-/**
- * Rollar (asosan onlayn): TANK dushmanni o'ziga tortadi va zarbani ko'taradi, JANGCHI yaqindan uradi,
- * SEHRGAR sehr bilan katta zarar beradi, UZOQDAN — masofadan otadi.
- */
 export type Role = "tank" | "warrior" | "caster" | "ranged";
 
 export interface RoleInfo {
   name: string;
   color: string;
-  /** Rol tavsifi (Yangiliklar va do'kon) */
   desc: string;
 }
 
@@ -175,67 +167,26 @@ export const ROLE_INFO: Record<Role, RoleInfo> = {
   },
 };
 
-/** Qahramon metadatasi. price > 0 bo'lsa do'kondan sotib olinadi (save.ts: unlockedHeroes). */
 export interface HeroInfo {
   id: Hero;
   name: string;
   theme: HeroTheme;
   price: number;
-  /** Do'kon kartasidagi qisqa tavsif: hujumi va o'ziga xosligi */
   desc: string;
   role: Role;
 }
 
-/** Menyudagi qahramon tanlash qatori shuncha kartaga mo'ljallangan */
-export const MAX_HEROES = 10;
-/**
- * QOIDA: o'yinda jami MAX_HEROES tagacha qahramon. Dastlabki FREE_HEROES tasi bepul,
- * keyingilari (4-qahramondan boshlab) do'konning QAHRAMONLAR bo'limida oltinga sotiladi.
- */
+export const MAX_HEROES = 12;
 export const FREE_HEROES = 3;
 
-/**
- * Mergan narxi oltin iqtisodidan. 1-dunyoning to'liq o'yini (5 to'lqin, Iblis bilan):
- * dushmanlardan 3 + 4 + 9 + 16 + 2 = 34, Iblisdan 25, sandiqlardan 2 to'lqin × 35% × ~11.5 ≈ 8,
- * jami ≈ 67 oltin. O'rtacha o'yinchi 12s da yo'qoladigan tangalarning bir qismini terolmaydi (≈ 55–60).
- * 300 oltin ≈ 4.5–5.5 ta to'liq o'yin.
- */
 export const GUNNER_PRICE = 300;
-
-/**
- * Paladin narxi: Merganning 1.5 baravari. 1-dunyoning to'liq o'yini ≈ 55–67 oltin, 2- va 3-dunyo
- * bilan (Malika 40, Shoh 50 va ko'proq dushman) uch dunyoli o'yin ≈ 180–220 oltin. Mergandan keyin
- * do'kon kuchaytirishlari (jami ≈ 600) ham olinadi — 450 oltin ≈ 7–8 ta 1-dunyo yoki 2–3 ta to'liq
- * uch dunyoli o'yin: Merganni sotib olgan o'yinchi uchun keyingi katta maqsad.
- */
 export const PALADIN_PRICE = 450;
-
-/**
- * Samuray qiz narxi: Paladindan keyingi katta maqsad. Uch dunyoli to'liq o'yin ≈ 180–220 oltin —
- * 600 oltin ≈ 3 ta uch dunyoli o'yin yoki 9–10 ta 1-dunyo. Mahorat talab qiladigan qahramon:
- * o'yinni yaxshi bilgan (Mergan va Paladinni olgan) o'yinchi uchun.
- */
 export const SAMURAI_PRICE = 600;
-
-/**
- * Ninja narxi: Samuray bilan bir qatorda (600 oltin ≈ 3 ta uch dunyoli o'yin). Yashirin qotil —
- * ko'rinmaslik va orqadan zarbani to'g'ri ishlatgan o'yinchi uchun.
- */
 export const SHINOBI_PRICE = 600;
-
-/**
- * Rohiba narxi: Samuray va Ninja bilan bir qatorda (600 oltin ≈ 3 ta uch dunyoli o'yin). Davolovchi
- * jangchi — yolg'iz o'yinda ham zarba bilan jon tiklaydi, onlaynda ittifoqchilarni davolaydi.
- */
 export const PRIESTESS_PRICE = 600;
-
-/**
- * Bo'ri-qiz Varvar narxi: Samuray, Ninja va Rohiba bilan bir qatorda (600 oltin). Eng yaqin masofa
- * va eng tez qo'l jangchisi — g'azab to'planganda hujumi yanada tezlashadi.
- */
 export const WOLF_PRICE = 600;
-/** Oy kohini — rejalashtirilgan 10-qahramon, boshqa kech qahramonlar bilan bir narxda. */
 export const MOON_PRICE = 600;
+export const NECRO_PRICE = 650;
 
 export const HERO_LIST: readonly HeroInfo[] = [
   {
@@ -358,6 +309,18 @@ export const HERO_LIST: readonly HeroInfo[] = [
       return t("hero.moon.desc");
     },
   },
+  {
+    id: "necro",
+    role: "caster",
+    get name() {
+      return t("hero.necro.name");
+    },
+    theme: HERO_THEME.necro,
+    price: NECRO_PRICE,
+    get desc() {
+      return t("hero.necro.desc");
+    },
+  },
 ];
 
 export const HEROES: readonly Hero[] = HERO_LIST.map((h) => h.id);
@@ -370,19 +333,16 @@ export const HERO_NAMES = Object.fromEntries(HERO_LIST.map((h) => [h.id, h.name]
   string
 >;
 
-/** "#rrggbb" -> "rgba(r,g,b,a)" */
 export function withAlpha(hex: string, a: number) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-/** Kuchli zarba zaryad halqasi: to'lguncha accent, to'lganda glow bilan miltillaydi. */
 export function chargeRingColor(h: Hero | HeroTheme, full: boolean, time: number) {
   const t = typeof h === "string" ? HERO_THEME[h] : h;
   return full ? withAlpha(t.glow, 0.6 + 0.4 * Math.sin(time * 30)) : withAlpha(t.accent, 0.65);
 }
 
-/** HUD'dagi dash va kuchli zarba chiziqlari: [tayyor, yig'ilmoqda, bo'sh]. Skin theme ham bo'ladi. */
 export function hudBarColors(h: Hero | HeroTheme) {
   const t = typeof h === "string" ? HERO_THEME[h] : h;
   return { on: t.accent, off: t.accentDark, empty: t.empty };
@@ -405,7 +365,6 @@ export function saveHero(h: Hero) {
   }
 }
 
-/** Rekord kalitlari har qahramon uchun alohida; Ritsar eski kalitlarni saqlab qoladi. */
 export function bestKeys(h: Hero) {
   return h === "knight"
     ? {
@@ -418,10 +377,8 @@ export function bestKeys(h: Hero) {
     : {
         best: `pixel-rpg-best-${h}`,
         endless: `pixel-rpg-endless-best-${h}`,
-        // 2- va 3-dunyoni yutgan o'yinlar rekordi alohida
         ch2: `pixel-rpg-best-ch2-${h}`,
         ch3: `pixel-rpg-best-ch3-${h}`,
-        // 4-dunyo — Sakura bog'i
         ch4: `pixel-rpg-best-ch4-${h}`,
       };
 }
