@@ -13,6 +13,8 @@ import { SHINOBI_FRAME, SHINOBI_FRAMES } from "./shinobiSprites";
 import { PRIESTESS_FRAME, PRIESTESS_FRAMES } from "./priestessSprites";
 import { WOLF_FRAME, WOLF_FRAMES, renderWolfEyes } from "./wolfSprites";
 import { MOON_FRAME, MOON_FRAMES } from "./moonSprites";
+import { necroFrame } from "./necroPlayer";
+import { drawNecro } from "./necroSprites";
 import { sfx } from "./audio";
 import type { Hero } from "./hero";
 import type { FlairKind, ToneKind } from "./skinFx";
@@ -2219,6 +2221,21 @@ export class Player implements Body {
     if (this.priestess) [state, frame] = this.priestessFrame();
     if (this.wolf) [state, frame] = this.wolfFrame();
     if (this.moon) [state, frame] = this.moonFrame();
+    if (this.hero === "necro") {
+      const [st, fr] = necroFrame(
+        this.dead,
+        this.anim.state,
+        this.anim.frame,
+        this.dashing,
+        this.spinTimer,
+        this.charge,
+        this.chargeTime,
+        this.casting,
+        this.superFrame,
+      );
+      drawNecro(ctx, this.x, this.y, fr, this.fx);
+      return;
+    }
     // vizual qatlam (heroAnim.ts): oraliq kadr, burilish va zarba siqilishi — faqat ko'rinish
     const plain = state === this.anim.state && frame === this.anim.frame;
     const sub =
