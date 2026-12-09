@@ -1,4 +1,4 @@
-import { t as tr } from "@/i18n";
+import { t as tr, tk as trk } from "@/i18n";
 import { ROOM, applyHit, clampToRoom, overlap, px, separate, type Body } from "./animation";
 import { Input } from "./input";
 import { Player } from "./player";
@@ -155,7 +155,15 @@ import {
 import { bestKeys, chargeRingColor, hudBarColors, withAlpha, type Hero } from "./hero";
 import { loadPlayableHero, playableHero } from "./save";
 import { unlockAchievement, type Achievement, type AchievementId } from "./achievements";
-import { dailyRandoms, saveDaily } from "./daily";
+import {
+  DAILY_QUEST_REWARD,
+  DAILY_WIN_REWARD,
+  dailyQuest,
+  dailyQuestProgress,
+  dailyRandoms,
+  saveDaily,
+  type DailyQuest,
+} from "./daily";
 import { BOSS_GOLD, KILL_GOLD, addGold, applyShop, dropBonus, loadGold, loadShop } from "./shop";
 import { recordWorldWin } from "./progress";
 import { ThreatTable } from "./threat";
@@ -1084,6 +1092,12 @@ export class Game {
   coinRain: { x: number; y: number; vy: number; life: number }[] = [];
   /** Kunlik sinov sanasi (oddiy o'yinda null): seed shu sanadan */
   daily: string | null = null;
+  dailyQuestInfo: DailyQuest | null = null;
+  dailyKills = 0;
+  dailyCleanWaves = 0;
+  dailyQuestDone = false;
+  dailyReward = 0;
+  private dailyWinRewarded = false;
   /** Yangi ochilgan yutuqlar xabari */
   toasts: { a: Achievement; timer: number }[] = [];
   /** Dushman joylari va kuch kartalari uchun tasodif (kunlik sinovda seed bilan) */
@@ -1242,6 +1256,12 @@ export class Game {
     this.newCh3Best = false;
     this.newCh4Best = false;
     this.input.clearQueued();
+    this.dailyQuestInfo = this.daily ? dailyQuest(this.daily) : null;
+    this.dailyKills = 0;
+    this.dailyCleanWaves = 0;
+    this.dailyQuestDone = false;
+    this.dailyReward = 0;
+    this.dailyWinRewarded = false;
     if (this.daily) {
       // kunlik sinov: har safar bir xil seed — bir xil to'lqinlar va kartalar
       const r = dailyRandoms(this.daily);
@@ -1317,7 +1337,44 @@ export class Game {
       score: this.score,
       wave: Math.min(this.wave + 1, TOTAL_WAVES),
       won,
+      questDone: this.dailyQuestDone,
+      reward: this.dailyReward,
     });
+  }
+
+  dailyProgress() {
+    return this.dailyQuestInfo
+      ? dailyQuestProgress(this.dailyQuestInfo, {
+          kills: this.dailyKills,
+          combo: this.stats.maxCombo,
+          cleanWaves: this.dailyCleanWaves,
+        })
+      : 0;
+  }
+
+  private updateDailyQuest() {
+    const quest = this.dailyQuestInfo;
+    if (!quest || this.dailyQuestDone || this.dailyProgress() < quest.target) return;
+    this.dailyQuestDone = true;
+    this.dailyReward += DAILY_QUEST_REWARD;
+    this.runGold += DAILY_QUEST_REWARD;
+    this.stats.gold += DAILY_QUEST_REWARD;
+    this.banner = {
+      title: tr("g.dailyQuestDone"),
+      sub: tr("g.dailyReward", { n: DAILY_QUEST_REWARD }),
+      timer: 2.8,
+    };
+    this.fx.text(this.player.x, this.player.y - 18, `+${DAILY_QUEST_REWARD}`, "#ffcc33");
+    sfx.upgrade();
+    this.saveDailyResult(false);
+  }
+
+  private grantDailyWin() {
+    if (!this.daily || this.dailyWinRewarded) return;
+    this.dailyWinRewarded = true;
+    this.dailyReward += DAILY_WIN_REWARD;
+    this.runGold += DAILY_WIN_REWARD;
+    this.stats.gold += DAILY_WIN_REWARD;
   }
 
   /** Yutuqni ochadi va yangi bo'lsa o'yin ichida xabar chiqaradi. */
@@ -2109,6 +2166,10 @@ export class Game {
     this.combo = this.comboTimer > 0 ? this.combo + 1 : 1;
     this.stats.kills++;
     this.stats.maxCombo = Math.max(this.stats.maxCombo, this.combo);
+    if (this.daily) {
+      this.dailyKills++;
+      this.updateDailyQuest();
+    }
     this.achieve("first");
     if (this.combo >= 10) this.achieve("combo10");
     if (this.combo >= 50) this.achieve("combo50");
@@ -3176,6 +3237,7 @@ export class Game {
           else {
             this.commitBest();
             this.collectCoins();
+            this.grantDailyWin();
             this.bankGold();
             this.saveDailyResult(true);
             this.achieve(
@@ -4883,6 +4945,10 @@ export class Game {
       bonus += 100;
       this.achieve("clean");
       this.fx.text(ROOM.w / 2, 60, tr("g.flawless"), "#a6f08e");
+      if (this.daily && this.wave < 2) {
+        this.dailyCleanWaves++;
+        this.updateDailyQuest();
+      }
     }
     this.score += bonus;
     this.shots = [];
@@ -6242,6 +6308,18 @@ export class Game {
       this.text(a.name, 7, y + 8, 5, a.color, "left");
       lines.forEach((l, j) => this.text(l, 7, y + 17 + j * 8, 5, "#e0d6ee", "left"));
       c.globalAlpha = 1;
+    }
+    if (this.daily && this.dailyQuestInfo && this.phase === "play") {
+      this.text(
+        this.dailyQuestDone
+          ? tr("g.dailyQuestDoneShort")
+          : tr("g.dailyQuestHud", { p: this.dailyProgress(), n: this.dailyQuestInfo.target }),
+        4,
+        ROOM.h - 12,
+        5,
+        this.dailyQuestDone ? "#ffcc33" : "rgba(224,214,238,0.7)",
+        "left",
+      );
     }
     this.text(
       this.daily ? tr("g.dailyHud", { d: this.daily }) : tr("g.attemptHud", { n: this.attempt }),

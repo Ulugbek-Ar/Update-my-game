@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Har kuni yangi vazifa va ikki xil mukofot",
+    "target": "screen",
+    "phone": { "width": 915, "height": 412 },
+    "steps": [
+      {
+        "storage": {
+          "pixel-rpg-tutorial-done": "1",
+          "pixel-rpg-seen-version": "3.26.0",
+          "pixel-rpg-hero": "knight"
+        }
+      }
+    ]
+  },
+  {
+    "title": "Vazifa bajarildi — 20 oltin",
+    "target": "screen",
+    "phone": { "width": 915, "height": 412 },
+    "steps": [
+      {
+        "storage": {
+          "pixel-rpg-tutorial-done": "1",
+          "pixel-rpg-seen-version": "3.26.0",
+          "pixel-rpg-hero": "knight"
+        }
+      },
+      { "click": "KUNLIK SINOV" },
+      { "wave": 1 },
+      { "spawn": { "kind": "blob", "count": 3, "dx": 70, "dy": 0, "speed": 0 } },
+      {
+        "eval": "g.dailyQuestInfo = { id: 'kills', target: 12, reward: 20 }; g.dailyKills = 12; g.updateDailyQuest();"
+      },
+      { "wait": 100 }
+    ]
+  }
+]

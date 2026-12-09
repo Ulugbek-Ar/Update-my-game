@@ -1,6 +1,5 @@
-# Tasks
-- [x] Draw knight, skeleton and demon with distinct code-generated pixel frames.
-- [x] Connect requested frame counts to existing Animator without changing combat, backgrounds, slime or bat.
-- [x] Verify animation frames and live gameplay.
-- [x] Fit the 960×540 canvas to every viewport without changing game mechanics.
-- [x] Update the 1.0.1 changelog and verify resizing, gameplay and existing menu tools.
+# Reja
+
+- [x] 1-bosqich: 10-qahramon Oy kohini — v3.24.0, post va APK.
+- [x] 2-bosqich: Miko-shifokor hamda tanqidiy zarba/super effektlari — v3.25.0, post va APK jarayonda.
+- [ ] 3-bosqich: kunlik vazifalar va 20/30 oltin mukofotlar — v3.26.0; test, post va APK.

@@ -40,6 +40,7 @@ Rejalar va qarorlar: `docs/ROADMAP.md`. Versiya va kanal posti qoidasi: `CLAUDE.
 - **pixelfx effektlari:** `src/game/pixelFx.ts` (zarba, o'lim, terish, boss paydo/faza/o'lim).
 - **Boshqa:** `artifacts.ts`, `achievements.ts`, `shop.ts`, `map.ts` (dunyo xaritasi), `menuScene.ts`, `threat.ts` (aggro), `golden.ts` + `golden-numbers.json` (balans nusxasi — raqam o'zgarsa test qizaradi), `audio.ts`, `version.ts` (`GAME_VERSION`, `CHANGELOG`).
 - **Sensor boshqaruv:** `src/components/game/TouchControls.tsx` + `src/game/touchLayout.ts` (sof hisob, test qilinadi).
+- **Kunlik sinov:** `src/game/daily.ts` — sanaga bog'liq seed, almashinuvchi vazifa (`dailyQuest`) va natija; `game.ts` — kombo/o'ldirish/jarohatsiz to'lqin hisobi, 20 oltinlik vazifa va 30 oltinlik g'alaba mukofoti. Mukofotlar `runGold` orqali faqat bir marta bankka o'tadi.
 - **Saqlash:** `localStorage` `pixel-rpg-*` kalitlari; `src/game/save.ts` (migratsiya — eski kalit o'chirilmaydi), `src/game/transfer.ts` (ko'chirish kodi), `src/account/cloud.ts` (bulut). `docs/accounts.md`.
 - **Onlayn olam:** `src/realm/sim.ts` (serverda ham shu klass), `src/realm/supers.ts` (olamdagi superlar, faqat PvE), `src/realm/superView.ts` (klientda super sahnasi), `src/realm/render.ts`, `src/realm/mobs.ts`, `src/realm/raid.ts` (Kul Qiroli), `src/realm/net/room.ts` + `src/realm/net/protocol.ts`, `src/realm/net/mirror.ts`.
 - **Do'st chaqirish:** `src/account/referral.ts` (klient), `src/account/server/referrals.ts` (hisob/mukofot), `src/lib/telegram.ts`; mukofot skini `REFERRAL_SKIN` (`skins.ts`). `docs/referrals.md`.

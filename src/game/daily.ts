@@ -2,6 +2,16 @@
 import type { Hero } from "./hero";
 
 export const DAILY_KEY = "pixel-rpg-daily";
+export const DAILY_QUEST_REWARD = 20;
+export const DAILY_WIN_REWARD = 30;
+
+export type DailyQuestId = "combo" | "kills" | "clean";
+
+export interface DailyQuest {
+  id: DailyQuestId;
+  target: number;
+  reward: number;
+}
 
 export interface DailyResult {
   date: string;
@@ -10,6 +20,10 @@ export interface DailyResult {
   /** Yetib borilgan to'lqin (1 dan) */
   wave: number;
   won: boolean;
+  /** Kunlik qo'shimcha vazifa bajarilganmi */
+  questDone?: boolean;
+  /** Vazifa va g'alaba uchun berilgan oltin */
+  reward?: number;
 }
 
 /** Mahalliy sana YYYY-MM-DD ko'rinishida. */
@@ -43,6 +57,21 @@ export function dailyRandoms(date: string) {
     spawn: seededRandom(seedFrom(`${date}:spawn`)),
     cards: seededRandom(seedFrom(`${date}:cards`)),
   };
+}
+
+/** Har sanaga bitta barqaror qo'shimcha vazifa: kombo, o'ldirish yoki jarohatsiz to'lqinlar. */
+export function dailyQuest(date: string): DailyQuest {
+  const id = (["combo", "kills", "clean"] as const)[seedFrom(`${date}:quest`) % 3]!;
+  const target = id === "combo" ? 10 : id === "kills" ? 12 : 2;
+  return { id, target, reward: DAILY_QUEST_REWARD };
+}
+
+export function dailyQuestProgress(
+  quest: DailyQuest,
+  stats: { kills: number; combo: number; cleanWaves: number },
+) {
+  const value = quest.id === "combo" ? stats.combo : quest.id === "kills" ? stats.kills : stats.cleanWaves;
+  return Math.min(quest.target, Math.max(0, value));
 }
 
 /** Bugungi urinish natijasi (bo'lmasa null). */

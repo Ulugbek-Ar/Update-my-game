@@ -39,7 +39,14 @@ import {
 import { heroView, renderSprite, renderUpgradeIcon, visualFrames } from "@/game/sprites";
 import type { AnimState } from "@/game/animation";
 import { ACHIEVEMENTS, loadAchievements } from "@/game/achievements";
-import { loadDaily, todayKey, type DailyResult } from "@/game/daily";
+import {
+  DAILY_QUEST_REWARD,
+  DAILY_WIN_REWARD,
+  dailyQuest,
+  loadDaily,
+  todayKey,
+  type DailyResult,
+} from "@/game/daily";
 import { GIFT_REWARDS, claimGift, giftStatus, type GiftClaim } from "@/game/gift";
 import { RealmClient } from "@/realm/client";
 import { SERVER_URL } from "@/realm/net/config";
@@ -175,6 +182,7 @@ function Index() {
   const [game, setGame] = useState<Game | null>(null);
   const [hero, setHero] = useState<Hero>("knight");
   const [daily, setDaily] = useState<DailyResult | null>(null);
+  const todayQuest = dailyQuest(todayKey());
   const [achOpen, setAchOpen] = useState(false);
   const [achCount, setAchCount] = useState(0);
   const [newsOpen, setNewsOpen] = useState(false);
@@ -887,12 +895,20 @@ function Index() {
             <p className="max-w-sm text-muted-foreground text-[9px] sm:text-[10px] leading-5">
               {realmOpen ? t("m.realmOpen") : t("m.realmHint")}
             </p>
+            <p className="max-w-md text-primary text-[9px] sm:text-[10px] leading-5">
+              {t("m.dailyQuestLine", {
+                q: tk(`m.dailyQuest.${todayQuest.id}`, { n: todayQuest.target }),
+                r: DAILY_QUEST_REWARD,
+                w: DAILY_WIN_REWARD,
+              })}
+            </p>
             {daily && (
               <p className="text-muted-foreground text-[9px] sm:text-[10px] leading-5">
                 {t("m.dailyToday", {
                   s: daily.score,
                   r: daily.won ? t("m.dailyWon") : t("m.dailyWave", { n: daily.wave }),
                 })}
+                {daily.reward ? ` · ${t("m.dailyRewardResult", { n: daily.reward })}` : ""}
               </p>
             )}
             <div className="flex flex-wrap justify-center gap-x-4">
