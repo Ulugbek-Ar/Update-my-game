@@ -1147,6 +1147,10 @@ export const uz = {
   // Oy kohini (10-qahramon)
   "hero.moon.name": "OY KOHINI",
   "hero.moon.desc": "Hilol snaryadlari bilan uzoqdan uradi. Bosib tursang — OY NURI: teshuvchi hilol va davolovchi OY DOIRASI. Dash — OY SOYASI: teleport, tushgan joyda ham doira qoladi. 5 yurak.",
+  "hero.necro.name": "NEKROMANT",
+  "hero.necro.desc": "Zaharli yashil sehr va o'liklar ruhini chaqiradi. Kapalyonli, jozibali libosli. Uzoqdan va yaqindan uradi. 5 yurak.",
+  "super.necro.name": "O'LIKLAR CHAQIRUVI",
+  "super.necro.desc": "Yashil olov ichida o'liklar ruhini chaqiradi — atrofdagi dushmanlarga zarar beradi",
   "super.moon.name": "TO'LIN OY",
   "super.moon.desc": "Osmonda ulkan to'lin oy ochiladi — kumush nurlar har dushmanga uriladi, Oy kohini va yaqin do'stlari jon tiklaydi",
   "up.heart.moon.name": "OY YURAGI",
@@ -1203,6 +1207,11 @@ export const uz = {
   "skin.moon-dusk": "TUN KOHINI",
   "skin.moon-eclipse": "TUTILGAN OY",
   "skin.moon-starlight": "YULDUZ KOHINI",
+  
+  "skin.necro.default": "NEKROMANT",
+  "skin.necro-plague": "VABa NEKROMANTI",
+  "skin.necro-soul": "RUH CHAQIRUVCHI",
+  "skin.necro-lich": "YASHIL LICH",
   "skin.moon.default": "ODDIY OY KOHINI",
   "ach.winMoon.name": "OY KOHINI BILAN YUT",
   "ach.winMoon.desc": "Oy kohini bilan o'yinni yut",
