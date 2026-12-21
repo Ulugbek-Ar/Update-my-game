@@ -169,6 +169,11 @@ const THEMES: Record<string, ThemeRow> = {
   "moon-starlight": ["#d0e8ff", "#4a708a", "#ffffff", "#e8f4ff", "#14283a", "#ffffff", "#d0e8ff", "#e8f4ff", "#c0e0ff", "#4a708a", "#e8f4ff", "#ffffff", "#081018", "#14283a", "#e8f4ff"],
   // Olov Paladin: oltin-sariq alanga, oq yadro (xavf zonasining qizilidan uzoq)
   "paladin-flame": ["#ffc24a", "#b8620a", "#fff0b0", "#ffc24a", "#3a1e08", "#fffbe8", "#ffd870", "#ffe08a", "#fff0b0", "#b8620a", "#fff0b0", "#ffffff", "#170602", "#4a1a06", "#ffd870"],
+
+  // Nekromant: qorong'i binafsha va zaharli yashil
+  "necro-plague": ["#7fd04a", "#2a5a14", "#d0f0a0", "#9fe060", "#1f3a14", "#9fe060", "#c9f07a", "#b8f070", "#6fbf3a", "#2a5a14", "#8fd050", "#e8ffc0", "#050805", "#1f2a1a", "#34402a"],
+  "necro-soul": ["#a99cf0", "#4e4470", "#ddd8ff", "#b9b0f5", "#24203a", "#e4e0ff", "#a99cf0", "#e4e0ff", "#a99cf0", "#4e4470", "#ddd8ff", "#ffffff", "#08070f", "#24203a", "#8c86a8"],
+  "necro-lich": ["#39ff88", "#0a4d2e", "#a0ffc8", "#7dffb0", "#0d1f18", "#a0ffc8", "#39ff88", "#c8ffd8", "#39ff88", "#0a4d2e", "#a0ffc8", "#ffffff", "#050a08", "#0d1f18", "#7dffb0"],
 };
 
 const DEFS: Record<Hero, readonly Def[]> = {
@@ -232,6 +237,13 @@ const DEFS: Record<Hero, readonly Def[]> = {
     ["dusk", "TUN KOHINI", ["#080512", "#30204a", "#8c78b8", "#e8d8ff", "#dfb09f"]],
     ["eclipse", "TUTILGAN OY", ["#050208", "#180a28", "#503070", "#b080ff", "#d0a098"]],
     ["starlight", "YULDUZ KOHINI", ["#081018", "#24445a", "#a0c8e0", "#ffffff", "#e8c0b0"]],
+  ],
+
+  // Nekromant: kontur, kapalyon/libos, yashil sehr, bosh suyak/bezak, teri
+  necro: [
+    ["plague", "VABa NEKROMANTI", ["#050805", "#1f2a1a", "#6fbf3a", "#c9d4c0", "#e8c39e"]],
+    ["soul", "RUH CHAQIRUVCHI", ["#08070f", "#24203a", "#a99cf0", "#ddd8ff", "#e8c39e"]],
+    ["lich", "YASHIL LICH", ["#050a08", "#0d1f18", "#39ff88", "#a0ffc8", "#d0c0b0"]],
   ],
 };
 
@@ -414,6 +426,23 @@ const FX: Record<string, SkinFx> = {
     impact: "shuriken",
     flair: "wraith",
     tone: "ghost",
+  },
+
+  // NOYOB: ruh chaqiruvchi — binafsha runalar va soya
+  "necro-soul": {
+    ...PLAIN_FX,
+    particle: "rune",
+    trail: "shadow",
+    bits: ["#ddd8ff", "#24203a"],
+  },
+  // AFSONAVIY: yashil lich — yashil olov, ruh izi, yashil halqa zarbasi
+  "necro-lich": {
+    particle: "ember",
+    trail: "sparkle",
+    bits: ["#a0ffc8", "#39ff88"],
+    impact: "crescent",
+    flair: "eyes",
+    tone: "night",
   },
 };
 
