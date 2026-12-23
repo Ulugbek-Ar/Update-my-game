@@ -1,0 +1,16 @@
+name: Thumbnail test
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Thumbnail sinovi (shaxsiy chat)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_TELEGRAM_IDS: ${{ secrets.ADMIN_TELEGRAM_IDS || vars.ADMIN_TELEGRAM_IDS }}
+        run: node scripts/telegram-thumb-test.mjs
