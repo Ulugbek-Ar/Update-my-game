@@ -9,8 +9,16 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Thumbnail sinovi (shaxsiy chat)
+      - name: Haqiqiy APK ni yuklash
+        run: |
+          mkdir -p apk
+          gh run download 51387085288 -n android-v3.27.1 -D apk
+          ls -la apk/
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: APK thumbnail sinovi (shaxsiy chat)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ADMIN_TELEGRAM_IDS: ${{ secrets.ADMIN_TELEGRAM_IDS || vars.ADMIN_TELEGRAM_IDS }}
+          APK_FILE: apk/PikselQala-v3.27.1.apk
         run: node scripts/telegram-thumb-test.mjs

@@ -1,22 +1,24 @@
-// Thumbnail sinovi — faqat shaxsiy chatga (ADMIN_TELEGRAM_IDS birinchi ID).
+// Haqiqiy APK bilan thumbnail sinovi — faqat shaxsiy chatga.
 // Kanalga yubormaydi. attach:// usuli.
 import { readFile } from "node:fs/promises";
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const admin = (process.env.ADMIN_TELEGRAM_IDS || "").split(/[,\s]+/).filter(Boolean)[0];
+const apkPath = process.env.APK_FILE || "apk/PikselQala-v3.27.1.apk";
 if (!token) throw new Error("TELEGRAM_BOT_TOKEN yo'q");
 if (!admin) throw new Error("ADMIN_TELEGRAM_IDS yo'q");
 
 const thumbBuf = await readFile("store/apk-thumb.jpg");
 const thumb = new Blob([thumbBuf], { type: "image/jpeg" });
-// Kichik sinov fayli (haqiqiy APK o'rniga)
-const dummy = new Blob(["thumbnail test " + Date.now()], { type: "application/octet-stream" });
+const apkBuf = await readFile(apkPath);
+const apk = new Blob([apkBuf], { type: "application/vnd.android.package-archive" });
+console.log(`APK: ${apkPath} (${(apk.size / 1024 / 1024).toFixed(1)} MB)`);
+console.log(`Thumb: ${(thumb.size / 1024).toFixed(1)} KB`);
 
 const form = new FormData();
 form.append("chat_id", admin);
-form.append("document", dummy, "thumb-test.bin");
-form.append("caption", "Thumbnail sinovi (attach://) — kanalga emas");
-// Bot API: thumbnail = "attach://thumb", fayl "thumb" nomi bilan
+form.append("document", apk, "PikselQala-v3.27.1.apk");
+form.append("caption", "APK thumbnail sinovi (attach://) — kanalga emas");
 form.append("thumbnail", "attach://thumb");
 form.append("thumb", thumb, "apk-thumb.jpg");
 
@@ -26,8 +28,9 @@ const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
 });
 const body = await res.json();
 
-// Token'siz javob
 const safe = JSON.parse(JSON.stringify(body));
+// Token yoki shaxsiy ID larni yashirish
+if (safe.result?.chat?.id) safe.result.chat.id = "***";
 const thumbResult = safe.result?.document?.thumbnail ?? null;
 console.log("=== JAVOB (token'siz) ===");
 console.log(JSON.stringify(safe, null, 2));
