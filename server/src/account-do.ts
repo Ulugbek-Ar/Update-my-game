@@ -89,8 +89,53 @@ export class AccountDO extends DurableObject<Env> {
     this.count();
     const token = this.token;
     if (!token) return;
-    for (const c of botUpdate(this.store, update, Date.now(), SITE))
-      await this.call(c.method, c.body);
+    for (const c of botUpdate(this.store, update, Date.now(), SITE, this.admins)) {
+      if (c.method === "triggerUpdate") {
+        await this.triggerChannelUpdate(Number(c.body["chat_id"]));
+      } else {
+        await this.call(c.method, c.body);
+      }
+    }
+  }
+
+  /** Admin /update game: GitHub Actions orqali kanalga post + APK */
+  private async triggerChannelUpdate(chatId: number) {
+    const pat = this.env.GITHUB_PAT;
+    if (!pat) {
+      await this.call("sendMessage", {
+        chat_id: chatId,
+        text: "⚠️ GITHUB_PAT secret topilmadi. GitHub'da Personal Access Token (repo + workflow) yarating va server secretiga qo'ying.",
+      });
+      return;
+    }
+    await this.call("sendMessage", { chat_id: chatId, text: "⏳ Kanalga post va APK yuborilmoqda..." });
+    const repo = "Ulugbek-Ar/Update-my-game";
+    const dispatch = async (inputs: Record<string, string>) => {
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/telegram-post.yml/dispatches`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${pat}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        body: JSON.stringify({ ref: "main", inputs }),
+      });
+      return r.status;
+    };
+    try {
+      const post = await dispatch({});
+      const apk = await dispatch({ apk: "true" });
+      const ok = post === 204 && apk === 204;
+      await this.call("sendMessage", {
+        chat_id: chatId,
+        text: ok
+          ? "✅ Ishga tushdi. Bir necha daqiqada kanalda post va APK chiqadi."
+          : `⚠️ Xato: post=${post}, apk=${apk}. Token huquqini tekshiring (repo + workflow).`,
+      });
+    } catch (e) {
+      await this.call("sendMessage", { chat_id: chatId, text: `⚠️ Tarmoq xatosi: ${e instanceof Error ? e.message : e}` });
+    }
   }
 
   /** Olam xonasi (RoomDO) so'raydi: token kimniki — taxallus, daraja va gildiya ism yonida ko'rinadi */

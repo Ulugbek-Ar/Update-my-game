@@ -46,6 +46,8 @@ export interface Env {
    * (deploy workflow'ida GitHub secret'dan). Bo'sh — hech kim admin emas. docs/admin.md
    */
   ADMIN_TELEGRAM_IDS?: string;
+  /** GitHub PAT (repo + workflow) — admin /update game buyrug'i workflow'ni ishga tushiradi */
+  GITHUB_PAT?: string;
 }
 
 // o'yin GitHub Pages, Telegram va Android ilovadan (boshqa domen) so'raydi.

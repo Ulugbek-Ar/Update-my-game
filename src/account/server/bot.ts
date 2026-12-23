@@ -12,7 +12,7 @@ import { DEVICE_NAME, LOGIN_CODE_RE, normalizeFriendCode } from "../protocol";
 import type { AccountStore } from "./store";
 
 export interface TgCall {
-  method: "sendMessage" | "answerCallbackQuery" | "editMessageText";
+  method: "sendMessage" | "answerCallbackQuery" | "editMessageText" | "triggerUpdate";
   body: Record<string, unknown>;
 }
 
@@ -63,7 +63,7 @@ export function refSite(site: string, code: string) {
 }
 
 /** Bitta Telegram update. now — ms, site — o'yin sayti (salomlashuv xabari uchun). */
-export function botUpdate(store: AccountStore, update: unknown, now: number, site: string) {
+export function botUpdate(store: AccountStore, update: unknown, now: number, site: string, admins: ReadonlySet<number> = new Set()) {
   const calls: TgCall[] = [];
   const u = obj(update);
   const msg = obj(u["message"]);
@@ -74,8 +74,18 @@ export function botUpdate(store: AccountStore, update: unknown, now: number, sit
     const user = from(msg["from"]);
     const text = typeof msg["text"] === "string" ? msg["text"].trim() : "";
     // faqat shaxsiy chat (guruh va kanallarda bot jim)
-    if (chat["type"] !== "private" || !user || !text.startsWith("/start")) return calls;
+    if (chat["type"] !== "private" || !user) return calls;
     const chatId = Number(chat["id"]);
+    // Admin: /update game — kanalga post + APK
+    if (/^\/update(?:@\w+)?(?:\s+game)?$/i.test(text)) {
+      if (!admins.has(user.id)) {
+        calls.push({ method: "sendMessage", body: { chat_id: chatId, text: "⛔ Bu buyruq faqat muallif uchun." } });
+        return calls;
+      }
+      calls.push({ method: "triggerUpdate", body: { chat_id: chatId } });
+      return calls;
+    }
+    if (!text.startsWith("/start")) return calls;
     // do'st chaqirish: /start ref_KOD (kod — chaqiruvchining do'st kodi)
     const ref = /^\/start(?:@\w+)?\s+ref_([A-Za-z0-9]{1,16})$/.exec(text);
     if (ref) {
