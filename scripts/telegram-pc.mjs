@@ -23,6 +23,16 @@ if (!token || !chat) throw new Error("TELEGRAM_BOT_TOKEN yoki TELEGRAM_CHANNEL s
 if (!version) throw new Error("PC_VERSION kerak");
 const url = releaseUrl(repo, version);
 
+// Thumbnail (mavjud bo'lsa). Topilmasa — thumbnailsiz yuboriladi.
+let thumb = null;
+try {
+  const buf = await readFile("store/apk-thumb.jpg");
+  thumb = new Blob([buf], { type: "image/jpeg" });
+  console.log(`Thumbnail: store/apk-thumb.jpg (${(thumb.size / 1024).toFixed(1)} KB)`);
+} catch {
+  console.log("Thumbnail topilmadi — thumbnailsiz yuboriladi");
+}
+
 async function call(method, body) {
   for (let attempt = 1; ; attempt++) {
     let res;
@@ -66,6 +76,7 @@ for (const name of [WINDOWS_ZIP, PORTABLE_ZIP]) {
   form.append("chat_id", chat);
   form.append("document", new Blob([await readFile(file)], { type: "application/zip" }), name);
   form.append("caption", pcCaption(name, version));
+  if (thumb) form.append("thumbnail", thumb, "apk-thumb.jpg");
   await call("sendDocument", form);
   console.log(`::notice title=Telegram::${name} kanalga yuborildi`);
 }

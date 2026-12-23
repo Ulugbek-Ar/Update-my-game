@@ -15,11 +15,22 @@ await access(file);
 const apk = new Blob([await readFile(file)], { type: "application/vnd.android.package-archive" });
 console.log(`APK: ${file} (${(apk.size / 1024 / 1024).toFixed(1)} MB)`);
 
+// Thumbnail (mavjud bo'lsa). Topilmasa — thumbnailsiz yuboriladi.
+let thumb = null;
+try {
+  const buf = await readFile("store/apk-thumb.jpg");
+  thumb = new Blob([buf], { type: "image/jpeg" });
+  console.log(`Thumbnail: store/apk-thumb.jpg (${(thumb.size / 1024).toFixed(1)} KB)`);
+} catch {
+  console.log("Thumbnail topilmadi — thumbnailsiz yuboriladi");
+}
+
 for (let attempt = 1; ; attempt++) {
   const form = new FormData();
   form.append("chat_id", chat);
   form.append("document", apk, apkFileName(version));
   form.append("caption", apkCaption(version));
+  if (thumb) form.append("thumbnail", thumb, "apk-thumb.jpg");
   let body;
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
