@@ -4,6 +4,7 @@ import { SHINOBI_GRID, drawShinobi } from "./shinobiSprites";
 import { PRIESTESS_GRID, drawPriestess } from "./priestessSprites";
 import { WOLF_GRID, WOLF_TUFT, drawWolf, wolfTuft } from "./wolfSprites";
 import { MOON_GRID, drawMoon } from "./moonSprites";
+import { NECRO_GRID, drawNecroPixels } from "./necroSprites";
 import { currentSettings } from "./settings";
 
 export type SpriteKind =
@@ -17,6 +18,7 @@ export type SpriteKind =
   | "priestess"
   | "wolf"
   | "moon"
+  | "necro"
   | "skeleton"
   | "archer"
   | "shield"
@@ -269,6 +271,7 @@ export const PALETTES: Record<SpriteKind, readonly string[]> = {
   wolf: ["#120e14", "#5a74a8", "#d6dae2", "#e8b030", "#dca47c"],
   // Oy kohini: siyoh, to'q-ko'k libos/kapalak, kumush soch/burmalar, oy nuri/gullar, teri
   moon: ["#070a16", "#1d2c59", "#8798c8", "#eef4ff", "#efc4b2"],
+  necro: ["#0a0810", "#2a1a3a", "#39ff88", "#e0e0e0", "#f0d0c0"],
   skeleton: ["#101015", "#747b82", "#d6d9cf", "#935331", "#bd8250"],
   // Kamonchi — "qora suyak": ko'mir suyak, binafsha polda ko'rinadigan yaltiroq, to'q yog'och, qizil ko'z
   archer: ["#050507", "#1d1c26", "#8a88a3", "#4a2c18", "#ff3b3b"],
@@ -5278,6 +5281,8 @@ export function spriteGrid(kind: SpriteKind) {
             ? WOLF_GRID
             : kind === "moon"
               ? MOON_GRID
+              : kind === "necro"
+                ? NECRO_GRID
               : kind === "ashking"
               ? KING_GRID
               : kind === "oni"
@@ -5318,6 +5323,11 @@ export function spritePixels(
   if (kind === "moon") {
     const p = new Pixels(MOON_GRID);
     drawMoon(p, state, frame, back);
+    return p.outlined();
+  }
+  if (kind === "necro") {
+    const p = new Pixels(NECRO_GRID);
+    drawNecroPixels(p, state, frame, back);
     return p.outlined();
   }
   if (kind === "ashking") return kingPixels(state, frame);
@@ -5641,7 +5651,7 @@ export function renderSprite(
 export function heroView(kind: SpriteKind) {
   return kind === "paladin"
     ? 48
-    : kind === "samurai" || kind === "shinobi" || kind === "priestess" || kind === "wolf" || kind === "moon"
+    : kind === "samurai" || kind === "shinobi" || kind === "priestess" || kind === "wolf" || kind === "moon" || kind === "necro"
       ? 40
       : 32;
 }
@@ -5668,6 +5678,9 @@ export function spriteSize(kind: SpriteKind) {
               : kind === "moon"
                 ? // Oy kohini: tana 32 px, katta to'r — hilolli tayoq, uzun soch va super
                   MOON_GRID
+                : kind === "necro"
+                  ? // Nekromant: tana 32 px, katta to'r — kapalyon, bosh suyak va yashil olov
+                    NECRO_GRID
                 : kind === "oni"
                 ? // Oni: 40x40 to'r, boshqa bosslardek 2 baravar — ulardan kattaroq ko'rinadi
                   ONI_GRID * 2

@@ -82,10 +82,10 @@ afterEach(() => {
 
 describe("Eski klientlar bilan moslik (qahramonlar versiyasi)", () => {
   it("new heroes get a version; heroFor turns unknown heroes into the knight", () => {
-    expect(HERO_VERSION).toBe(5);
+    expect(HERO_VERSION).toBe(6);
     for (const h of HEROES)
       expect(HERO_SINCE[h]).toBe(
-        h === "samurai" ? 1 : h === "shinobi" ? 2 : h === "priestess" ? 3 : h === "wolf" ? 4 : h === "moon" ? 5 : 0,
+        h === "samurai" ? 1 : h === "shinobi" ? 2 : h === "priestess" ? 3 : h === "wolf" ? 4 : h === "moon" ? 5 : h === "necro" ? 6 : 0,
       );
     expect(heroFor("moon", 4)).toBe("knight");
     expect(heroFor("moon", 5)).toBe("moon");

@@ -212,6 +212,7 @@ import {
   type SuperStage,
 } from "./super";
 import { SuperOrb, renderSuperCard, renderSuperOrb, type CardText } from "./superFx";
+import { NecroSuper, SOUL_CALL_DMG_MUL, SOUL_CALL_R, SOUL_CALL_TIME } from "./necroSuper";
 import { sceneFor, type SceneCtx, type SceneTarget, type SuperScene } from "./superScene";
 import {
   GUNNER_PORTRAIT_VARIANTS,
@@ -909,6 +910,8 @@ export class Game {
   private parryNote = false;
   /** Super zaryadi (super.ts). Superi yo'q qahramonda to'lmaydi, HUD'da va boshqaruvda ko'rinmaydi */
   superMeter = new SuperMeter("knight");
+  /** Nekromant superi: O'liklar chaqiruvi */
+  necroSuper = new NecroSuper();
   /** Super shari ko'rinishi (superFx.ts): suyuqlik, pufakchalar — faqat chizish */
   orb = new SuperOrb();
   /** Ijro etilayotgan super (karta → tayyorlanish → zarba → oqibat); null — yo'q */
@@ -2726,6 +2729,7 @@ export class Game {
     if (p.priestess) this.updatePriestess();
     if (p.wolf) this.updateWolf();
     if (p.moon) this.updateMoon();
+    if (p.necro) this.updateNecro(dt);
     if (this.hints.length) {
       if (p.attackTimer > 0) this.doneHint("attack");
       if (p.spinning || p.iai) this.doneHint("spin");
@@ -4361,6 +4365,31 @@ export class Game {
     }
   }
 
+
+  /** Nekromant: O'liklar chaqiruvi superi — zarar va chizish. */
+  private updateNecro(dt: number) {
+    const p = this.player;
+    const ns = this.necroSuper;
+    if (p.spinning && !ns.active) {
+      ns.start(p.x, p.y);
+      sfx.spin();
+    }
+    ns.update(dt);
+    if (ns.active) {
+      const r = SOUL_CALL_R * Math.min(1, (ns.t / SOUL_CALL_TIME) * 1.4);
+      const all: (Enemy | Boss)[] = this.enemies.filter((e) => e.active);
+      if (this.boss?.active) all.push(this.boss);
+      for (const t of all) {
+        if (Math.hypot(t.x - ns.x, t.y - ns.y) < r && !ns.hit?.includes(t)) {
+          const dmg = Math.round((this.player.damage || 1) * SOUL_CALL_DMG_MUL);
+          this.damageTarget(t, dmg, true);
+          if (!ns.hit) ns.hit = [];
+          ns.hit.push(t);
+        }
+      }
+    }
+  }
+
   /** Ninja: orqadan zarba yozuvi va uchquni, shuriken otilgan joyda po'lat uchqun. */
   private updateShinobi() {
     const p = this.player;
@@ -5682,6 +5711,7 @@ export class Game {
     for (const sm of this.smokes) this.renderSmoke(c, sm);
     // super sahnasi: qorayish va nurlar (personajlar ustidan; zarrachalar undan ham ustida)
     if (scene && sceneCtx) scene.renderAir(c, this.cast, sceneCtx);
+    if (this.necroSuper.active) this.necroSuper.render(c);
     this.fx.renderParticles(c);
     for (const sp of this.cfx.sparks) renderSpark(c, sp, this.fx.isReduced());
     this.pfx.renderAir(c);

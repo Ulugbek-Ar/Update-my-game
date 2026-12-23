@@ -11,7 +11,7 @@
 import type { Hero } from "./hero";
 
 /** Joriy klientning qahramonlar versiyasi */
-export const HERO_VERSION = 5;
+export const HERO_VERSION = 6;
 /** Akkaunt so'rovlaridagi URL parametri */
 export const HERO_MARK = "hv";
 
@@ -27,6 +27,7 @@ export const HERO_SINCE: Readonly<Record<Hero, number>> = {
   priestess: 3,
   wolf: 4,
   moon: 5,
+  necro: 6,
 };
 
 const isHero = (s: unknown): s is Hero =>

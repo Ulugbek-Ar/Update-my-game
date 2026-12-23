@@ -80,6 +80,7 @@ describe("HERO_THEME", () => {
       "priestess",
       "wolf",
       "moon",
+      "necro",
     ]);
     expect(new Set(HEROES).size).toBe(HEROES.length);
     expect(HERO_LIST.length).toBeLessThanOrEqual(MAX_HEROES);

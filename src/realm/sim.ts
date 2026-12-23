@@ -142,6 +142,7 @@ export type RealmEvent =
   | { type: "teleport"; pid: string; fromX: number; fromY: number; x: number; y: number }
   | { type: "rocks"; x: number; y: number; r: number }
   | { type: "heal"; pid: string; x: number; y: number }
+  | { type: "necroSuper"; pid: string; x: number; y: number }
   | { type: "shot"; x: number; y: number }
   | { type: "smoke"; x: number; y: number }
   /** darvozadan boshqa hududga o'tdi (area — hudud id'si) */
@@ -1614,6 +1615,18 @@ export class RealmSim {
     if (p.moon && p.mended) {
       p.mended = false;
       this.events.push({ type: "heal", pid: rp.id, x: p.x, y: p.y });
+    }
+    if (p.necro && p.spinning) {
+      this.events.push({ type: "necroSuper", x: p.x, y: p.y, pid: rp.id });
+      // Ruh chaqiruvi: atrofdagi moblarga zarar (oflayn bilan bir xil)
+      const r = 70;
+      for (const m of this.mobs) {
+        if (m.dead || m.under) continue;
+        if (Math.hypot(m.x - p.x, m.y - p.y) < r) {
+          const dmg = Math.round((p.damage || 1) * 3.2);
+          this.hit(rp, m, dmg, 80, true);
+        }
+      }
     }
     if (p.wolf) this.updateWolf(rp);
     this.blessFromTrails(rp, dt);

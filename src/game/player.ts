@@ -13,6 +13,8 @@ import { SHINOBI_FRAME, SHINOBI_FRAMES } from "./shinobiSprites";
 import { PRIESTESS_FRAME, PRIESTESS_FRAMES } from "./priestessSprites";
 import { WOLF_FRAME, WOLF_FRAMES, renderWolfEyes } from "./wolfSprites";
 import { MOON_FRAME, MOON_FRAMES } from "./moonSprites";
+import { necroFrame } from "./necroPlayer";
+import { NECRO_MAX_HP, NECRO_SPEED, NECRO_CD, NECRO_BOLT_SPEED, NECRO_DASH_CD, NECRO_SOUL_CD, NECRO_SOUL_CHARGE } from "./necro";
 import { sfx } from "./audio";
 import type { Hero } from "./hero";
 import type { FlairKind, ToneKind } from "./skinFx";
@@ -923,6 +925,16 @@ export class Player implements Body {
         loop: true,
       };
     }
+    if (hero === "necro") {
+      this.hp = this.maxHp = NECRO_MAX_HP;
+      this.speed = NECRO_SPEED;
+      this.attackCd = NECRO_CD;
+      this.dashCd = NECRO_DASH_CD;
+      this.spinCd = NECRO_SOUL_CD;
+      this.chargeTime = NECRO_SOUL_CHARGE;
+      this.boltSpeed = NECRO_BOLT_SPEED;
+      this.boltSize = 5;
+    }
   }
 
   get mage() {
@@ -959,6 +971,10 @@ export class Player implements Body {
 
   get moon() {
     return this.hero === "moon";
+  }
+
+  get necro() {
+    return this.hero === "necro";
   }
 
   /** Bo'ri-qiz g'azabda (hujum tezroq, ko'zlar qizil) */
@@ -1107,7 +1123,7 @@ export class Player implements Body {
 
   /** Masofadan uradigan qahramon (Sehrgar shari, Ovchi, Mergan o'qi va Oy hiloli) */
   get ranged() {
-    return this.mage || this.hunter || this.gunner || this.moon;
+    return this.mage || this.hunter || this.gunner || this.moon || this.necro;
   }
 
   get dead() {
@@ -1636,7 +1652,7 @@ export class Player implements Body {
         if (this.tone) sfx.skinTone(this.tone, 1.3);
         this.anim.set("attack", true);
         // Ovchi kuchli o'qi va Oy nuri — hamma dushmanni teshib o'tadi
-        if (this.hunter || this.moon) this.shoot(true);
+        if (this.hunter || this.moon || this.necro) this.shoot(true);
         // Mergan: barabanni bo'shatish — qolgan hamma o'q 0.4s ichida yelpig'ich bo'lib uchadi
         if (this.gunner) this.startFan();
       }
@@ -2219,10 +2235,22 @@ export class Player implements Body {
     if (this.priestess) [state, frame] = this.priestessFrame();
     if (this.wolf) [state, frame] = this.wolfFrame();
     if (this.moon) [state, frame] = this.moonFrame();
+    if (this.necro)
+      [state, frame] = necroFrame(
+        this.dead,
+        this.anim.state,
+        this.anim.frame,
+        this.dashing,
+        this.spinTimer,
+        this.charge,
+        this.chargeTime,
+        this.casting,
+        this.superFrame,
+      );
     // vizual qatlam (heroAnim.ts): oraliq kadr, burilish va zarba siqilishi — faqat ko'rinish
     const plain = state === this.anim.state && frame === this.anim.frame;
     const sub =
-      plain && !this.samurai && !this.shinobi && !this.priestess && !this.wolf && !this.moon
+      plain && !this.samurai && !this.shinobi && !this.priestess && !this.wolf && !this.moon && !this.necro
         ? subFrame(this.anim)
         : 0;
     const [sx, sy] = plain ? heroScale(this.vis, this.anim) : [1, 1];

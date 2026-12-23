@@ -830,6 +830,41 @@ const FULL_MOON: SuperDef = {
 };
 
 /** Hamma superlar (yopiqlari ham — sinov va keyingi versiya ishlanmasi uchun) */
+/** O'LIKLAR CHAQIRUVI (Nekromant): yashil olov ichida ruhlar chaqiriladi. */
+const SOUL_CALL: SuperDef = {
+  id: "soul-call",
+  hero: "necro",
+  get name() {
+    return t("super.necro.name");
+  },
+  get desc() {
+    return t("super.necro.desc");
+  },
+  color: "#39ff88",
+  charge: 18,
+  time: 1.8,
+  params: {},
+  open: true,
+  stages: { prep: 0.6, strike: 0.8, after: 0.4 },
+  slow: { prep: 0.3, strike: 0.1, after: 0.5 },
+  strike: { mark: 0.1, gap: 0.05, tail: 0.2, min: 0.5 },
+  dmg: { kill: true, boss: 0.06, bossCap: 0.1 },
+  heal: 0,
+  healRadius: 0,
+  after: { flat: 0.35, dust: 0.45, bossKneel: 0.8 },
+  card: { time: 0.5, short: 0.2, sub: "NEKROMANT SUPERI", scale: 1.4 },
+  sounds: {
+    card: "superCard",
+    prep: "lotusRise",
+    mark: "lotusMark",
+    hit: "lotusRay",
+    bossHit: "lotusBossRay",
+    end: "lotusEnd",
+    strike: "lotusBloom",
+  },
+  fx: "soulcall",
+};
+
 export const SUPERS: Partial<Record<Hero, SuperDef>> = {
   paladin: DIVINE_JUDGMENT,
   samurai: THOUSAND_CUTS,
@@ -841,6 +876,7 @@ export const SUPERS: Partial<Record<Hero, SuperDef>> = {
   priestess: GOLDEN_LOTUS,
   wolf: WOLF_HOWL,
   moon: FULL_MOON,
+  necro: SOUL_CALL,
 };
 
 /** Qahramonning superi; super yo'q yoki hali yopiq bo'lsa — null: hech qayerda ko'rinmaydi. */

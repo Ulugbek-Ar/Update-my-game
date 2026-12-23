@@ -615,6 +615,7 @@ describe("Super MING KESIM: ochiq (v4.0)", () => {
           "priestess",
           "wolf",
           "moon",
+          "necro",
         ].includes(h.id)
       )
         expect(superFor(h.id)).toBeNull();

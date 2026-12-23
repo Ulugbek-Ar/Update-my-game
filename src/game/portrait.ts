@@ -46,6 +46,7 @@ import {
 } from "./priestessPortrait";
 import { WOLF_PORTRAIT_COLORS, WOLF_PORTRAIT_GRID, wolfPortraitPixels } from "./wolfPortrait";
 import { MOON_PORTRAIT_COLORS, MOON_PORTRAIT_GRID, moonPortraitPixels } from "./moonPortrait";
+import { NECRO_PORTRAIT_COLORS, NECRO_PORTRAIT_GRID, necroPortraitPixels } from "./necroPortrait";
 
 /** Portret to'ri (kvadrat): Ritsar, Paladin va Samurayda 96 (katta, batafsil) */
 export function portraitGrid(hero: Hero) {
@@ -67,7 +68,9 @@ export function portraitGrid(hero: Hero) {
                   ? WOLF_PORTRAIT_GRID
                   : hero === "moon"
                     ? MOON_PORTRAIT_GRID
-                    : PALADIN_PORTRAIT_GRID;
+                    : hero === "necro"
+                      ? NECRO_PORTRAIT_GRID
+                      : PALADIN_PORTRAIT_GRID;
 }
 
 /** Paladin portreti kadrlari: tirqishdagi nur kuchayib boradi, toj yaltiraydi */
@@ -326,6 +329,7 @@ export function portraitPixels(hero: Hero, variant = ""): Uint8Array | null {
         MOON_PORTRAIT_VARIANTS.indexOf(variant as (typeof MOON_PORTRAIT_VARIANTS)[number]),
       ),
     );
+  if (hero === "necro") return necroPortraitPixels();
   if (hero === "shinobi")
     return shinobiPortraitPixels(
       Math.max(
@@ -388,6 +392,7 @@ export const PORTRAIT_FRAMES: Record<Hero, readonly string[]> = {
   priestess: PRIESTESS_PORTRAIT_VARIANTS,
   wolf: WOLF_PORTRAIT_VARIANTS,
   moon: MOON_PORTRAIT_VARIANTS,
+  necro: ["", "flame", "soul"],
 };
 
 /**

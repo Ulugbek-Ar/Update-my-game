@@ -241,7 +241,7 @@ const DEFS: Record<Hero, readonly Def[]> = {
 
   // Nekromant: kontur, kapalyon/libos, yashil sehr, bosh suyak/bezak, teri
   necro: [
-    ["plague", "VABa NEKROMANTI", ["#050805", "#1f2a1a", "#6fbf3a", "#c9d4c0", "#e8c39e"]],
+    ["plague", "VABA NEKROMANTI", ["#050805", "#1f2a1a", "#6fbf3a", "#c9d4c0", "#e8c39e"]],
     ["soul", "RUH CHAQIRUVCHI", ["#08070f", "#24203a", "#a99cf0", "#ddd8ff", "#e8c39e"]],
     ["lich", "YASHIL LICH", ["#050a08", "#0d1f18", "#39ff88", "#a0ffc8", "#d0c0b0"]],
   ],
@@ -440,9 +440,9 @@ const FX: Record<string, SkinFx> = {
     particle: "ember",
     trail: "sparkle",
     bits: ["#a0ffc8", "#39ff88"],
-    impact: "crescent",
-    flair: "eyes",
-    tone: "night",
+    impact: "soulring",
+    flair: "souleyes",
+    tone: "soul",
   },
 };
 

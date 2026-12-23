@@ -53,6 +53,7 @@ const SUPER_HEROES: Hero[] = [
   "priestess",
   "wolf",
   "moon",
+  "necro",
 ];
 
 function makeGame(hero: Hero = "paladin") {

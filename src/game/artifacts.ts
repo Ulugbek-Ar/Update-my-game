@@ -34,7 +34,8 @@ export type ArtifactId =
   | "smokecharm"
   | "prayerbeads"
   | "wolffang"
-  | "mooncharm";
+  | "mooncharm"
+  | "soulcharm";
 
 export interface Artifact {
   id: ArtifactId;
@@ -569,6 +570,29 @@ export const ARTIFACTS: readonly Artifact[] = [
       ".kXXk....",
       "..kXXXk..",
       "...kkk...",
+    ],
+  },
+  {
+    id: "soulcharm",
+    get name() {
+      return tr("art.soulcharm.name");
+    },
+    get desc() {
+      return tr("art.soulcharm.desc");
+    },
+    color: "#39ff88",
+    dark: "#0a4d2e",
+    hero: "necro",
+    icon: [
+      "...kkk...",
+      "..kXXXk..",
+      ".kXwXwXk.",
+      "kXXXXXXXk",
+      "kXwXXXXwk",
+      ".kXXXXXk.",
+      "..kXXXk..",
+      "...kXk...",
+      "....k....",
     ],
   },
 ];

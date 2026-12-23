@@ -29,3 +29,25 @@ export function drawNecroPortrait(
   px(c, "#39ff88", x - 10 * s, y - 2 * s, 3 * s, 5 * s);
   px(c, "#a0ffc8", x - 9 * s, y - 4 * s, 1 * s, 2 * s);
 }
+
+
+export const NECRO_PORTRAIT_GRID = 96;
+export const NECRO_PORTRAIT_COLORS = ["#0a0810", "#2a1a3a", "#39ff88", "#e0e0e0", "#f0d0c0"] as const;
+
+/** 96x96 portret piksellari (0 bo'sh, 1.. rang indeksi). */
+export function necroPortraitPixels(_variant = 0): Uint8Array {
+  const n = NECRO_PORTRAIT_GRID;
+  const data = new Uint8Array(n * n);
+  // Oddiy kapalyonli siluet (markazda)
+  for (let y = 20; y < 76; y++)
+    for (let x = 28; x < 68; x++) {
+      const i = y * n + x;
+      if (y < 36) data[i] = 2; // kapalyon
+      else if (y < 48 && x > 36 && x < 60) data[i] = 5; // yuz
+      else data[i] = 2; // tana
+    }
+  // Yashil ko'zlar
+  data[40 * n + 40] = 3;
+  data[40 * n + 52] = 3;
+  return data;
+}

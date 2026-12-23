@@ -15,12 +15,14 @@ export class NecroSuper {
   active = false;
   x = 0;
   y = 0;
+  hit: object[] = [];
 
   start(x: number, y: number) {
     this.active = true;
     this.t = 0;
     this.x = x;
     this.y = y;
+    this.hit = [];
   }
 
   update(dt: number) {

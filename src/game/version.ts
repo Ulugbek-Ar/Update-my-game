@@ -1,7 +1,7 @@
 /** O'yin versiyasi — bitta manba. Versiyani faqat shu yerda o'zgartiring. */
 /** Shu versiyaning "Yangiliklar" oynasi ko'rsatilganmi (localStorage) */
 export const SEEN_VERSION_KEY = "pixel-rpg-seen-version";
-export const GAME_VERSION = "3.27.0";
+export const GAME_VERSION = "3.27.1";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,12 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.27.1",
+    date: "2026-12-23",
+    notes:
+      "Nekromant to'liq o'yinga ulandi. Sprite, hujum, dash, super, kuch kartalari, onlayn moslik va barcha tizimlar bilan ishlaydi. Boshqa qahramonlar o'zgarmagan.",
+  },
   {
     version: "3.27.0",
     date: "2026-12-09",

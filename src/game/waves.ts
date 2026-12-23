@@ -161,6 +161,7 @@ export type Tag =
   | "lotos"
   | "bori"
   | "hilol"
+  | "ruh"
   // SUPER kartalari (v3.9): kam uchraydi, faqat superi bor qahramonda
   | "super";
 
@@ -210,6 +211,8 @@ export interface Upgrade {
   wolf?: HeroCard;
   /** Oy kohini uchun alohida karta */
   moon?: HeroCard;
+  /** Nekromant uchun alohida karta */
+  necro?: HeroCard;
   /** Faqat shu qahramonga chiqadi */
   hero?: Hero;
   /** SUPER kartasi: faqat shu superi (super.ts: id) ochiq bo'lgan qahramonga chiqadi */
@@ -239,7 +242,9 @@ export function cardFor(u: Upgrade, p: Player): Upgrade {
                     ? u.wolf
                     : p.hero === "moon"
                       ? u.moon
-                      : undefined;
+                      : p.hero === "necro"
+                        ? u.necro
+                        : undefined;
   if (!alt) return u;
   const {
     mage: _m,
@@ -251,6 +256,7 @@ export function cardFor(u: Upgrade, p: Player): Upgrade {
     priestess: _r,
     wolf: _w,
     moon: _o,
+    necro: _ne,
     ...base
   } = u;
   return { ...base, ...alt };
@@ -334,6 +340,18 @@ export const UPGRADES: Upgrade[] = [
       },
       color: "#ff8fb8",
       icon: "sheart",
+    },
+
+    necro: {
+      tags: ["himoya"],
+      get name() {
+        return t("up.heart.necro.name");
+      },
+      get desc() {
+        return t("up.heart.desc");
+      },
+      color: "#39ff88",
+      icon: "necroflame",
     },
     moon: {
       tags: ["himoya"],
@@ -600,6 +618,22 @@ export const UPGRADES: Upgrade[] = [
       apply: (p) => {
         p.boltSpeed += 45;
         p.boltSize += 1;
+      },
+      ok: (p) => p.boltSpeed < 280,
+    },
+    necro: {
+      tags: ["ruh"],
+      get name() {
+        return t("up.reach.necro.name");
+      },
+      get desc() {
+        return t("up.reach.necro.desc");
+      },
+      color: "#39ff88",
+      icon: "soulrange",
+      apply: (p) => {
+        p.boltSpeed += 40;
+        p.range += 40;
       },
       ok: (p) => p.boltSpeed < 280,
     },

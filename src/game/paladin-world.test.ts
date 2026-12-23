@@ -69,6 +69,7 @@ describe("Paladin do'konda", () => {
       priestess: "warrior",
       wolf: "warrior",
       moon: "caster",
+      necro: "caster",
     });
     expect(ROLE_INFO.tank.name).toBe("TANK");
     expect(ROLE_INFO.warrior.name).toBe("JANGCHI");

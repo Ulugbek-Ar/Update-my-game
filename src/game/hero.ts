@@ -114,7 +114,7 @@ export const HERO_THEME: Record<Hero, HeroTheme> = {
     accent: "#39ff88",
     accentDark: "#0a4d2e",
     glow: "#a0ffc8",
-    trail: "rgba(57,255,136,0.75)",
+    trail: "rgba(57,255,136,0.8)",
     uiText: "#7dffb0",
     empty: "#0d1f18",
   },

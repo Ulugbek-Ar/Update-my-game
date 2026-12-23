@@ -103,7 +103,8 @@ export type ImpactKind =
   | "eclipse"
   | "shuriken"
   | "lotus"
-  | "fang";
+  | "fang"
+  | "soulring";
 /** Afsonaviy: turganda o'ziga xos harakat (ko'z porlashi, aura...) va hujumdagi "flourish" */
 export type FlairKind =
   | "frost"
@@ -115,10 +116,11 @@ export type FlairKind =
   | "eclipse"
   | "wraith"
   | "nimbus"
-  | "lunar";
+  | "lunar"
+  | "souleyes";
 /** Afsonaviy: hujum ovoziga qo'shiladigan o'z ohangi (Web Audio) */
 export type ToneKind =
-  "chime" | "sun" | "night" | "steppe" | "flame" | "moon" | "eclipse" | "ghost" | "temple" | "howl";
+  "chime" | "sun" | "night" | "steppe" | "flame" | "moon" | "eclipse" | "ghost" | "temple" | "howl" | "soul";
 
 export interface SkinFx {
   particle: ParticleShape;
@@ -327,6 +329,19 @@ export const DEFAULT_THEME: Record<Hero, SkinTheme> = {
     shade: "#141e38",
     mist: "#b8c9ec",
   },
+  necro: {
+    ...HERO_THEME.necro,
+    edge: "#0a4d2e",
+    inner: "#1a3a2a",
+    spark: "#a0ffc8",
+    hot: "#39ff88",
+    core: "#0a4d2e",
+    rim: "#2a1a3a",
+    glint: "#e0e0e0",
+    ink: "#0a0810",
+    shade: "#1a0f28",
+    mist: "#39ff88",
+  },
 };
 
 const DEFAULT_LOOKS = Object.fromEntries(
@@ -389,6 +404,7 @@ const HEAD_Y: Record<Hero, number> = {
   priestess: -9,
   wolf: -8,
   moon: -9,
+  necro: -8,
 };
 
 /** Flair chizishi uchun kerakli o'yinchi maydonlari (Player va onlayn RealmPlayer.p) */
@@ -601,6 +617,10 @@ export const TONES: Record<ToneKind, readonly [number, number, OscillatorType, n
   ghost: [
     [1318, 0.14, "sine", 0],
     [988, 0.18, "sine", 0.07],
+  ],
+  soul: [
+    [440, 0.18, "sine", 0],
+    [880, 0.22, "sine", 0.08],
   ],
   // uzoq uvlash: ko'tariluvchi ikki nota
   howl: [
